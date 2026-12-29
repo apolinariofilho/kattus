@@ -68,6 +68,10 @@
 
     @stack('styles')
 
+    <style id="system-compact-scale">
+        html { font-size: 12.5px; }
+    </style>
+
     <style>
         {!! core()->getConfigData('general.content.custom_scripts.custom_css') !!}
     </style>

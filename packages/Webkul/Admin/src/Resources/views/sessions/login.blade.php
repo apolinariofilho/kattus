@@ -42,8 +42,21 @@
             .dark .kl-form label { color: #dce6f5; }
             .dark .kl-form input { background: #151f31 !important; border-color: #334158 !important; color: #f3f6fc !important; }
             .dark .kl-forgot { color: #67bfff; }
+            .kl-login { grid-template-columns: minmax(0, 1fr) minmax(350px, .9fr); }
+            .kl-showcase-art { width: min(38vw, 290px); }
+            .kl-panel { padding: 32px 22px; }
+            .kl-content { width: min(100%, 350px); }
+            .kl-logo { max-width: min(100%, 185px); max-height: 60px; margin-bottom: 34px; }
+            .kl-heading { font-size: 25px; }
+            .kl-subheading { margin: 7px 0 25px; font-size: 12px; }
+            .kl-form { gap: 18px; }
+            .kl-form label { margin-bottom: 6px; font-size: 11px; }
+            .kl-form input { min-height: 42px; border-radius: 9px !important; padding: 0 12px !important; font-size: 12px !important; }
+            .kl-password-wrap .kl-visibility { top: 30px; }
+            .kl-forgot { margin-top: -8px; font-size: 11px; }
+            .kl-submit { min-height: 44px; border-radius: 9px; font-size: 12px; }
             @media (max-width: 850px) { .kl-login { grid-template-columns: 1fr; } .kl-showcase { display: none; } .kl-panel { min-height: 100dvh; padding: 32px 20px; } }
-            @media (max-width: 420px) { .kl-heading { font-size: 27px; } .kl-logo { max-width: 190px; margin-bottom: 34px; } }
+            @media (max-width: 420px) { .kl-heading { font-size: 24px; } .kl-logo { max-width: 180px; margin-bottom: 30px; } }
         </style>
     @endpush
 
