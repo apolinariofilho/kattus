@@ -16,8 +16,13 @@ class SessionController extends Controller
         if (auth()->guard('user')->check()) {
             return redirect()->route('admin.dashboard.index');
         } else {
-            if (strpos(url()->previous(), 'admin') !== false) {
-                $intendedUrl = url()->previous();
+            $previousUrl = url()->previous();
+
+            if (parse_url($previousUrl, PHP_URL_HOST) === request()->getHost()
+                && parse_url($previousUrl, PHP_URL_SCHEME) === request()->getScheme()
+                && str_contains((string) parse_url($previousUrl, PHP_URL_PATH), '/admin/')
+                && ! str_contains((string) parse_url($previousUrl, PHP_URL_PATH), '/admin/login')) {
+                $intendedUrl = $previousUrl;
             } else {
                 $intendedUrl = route('admin.dashboard.index');
             }
@@ -52,6 +57,12 @@ class SessionController extends Controller
             auth()->guard('user')->logout();
 
             return redirect()->route('admin.session.create');
+        }
+
+        if (in_array(request()->getHost(), ['localhost', '127.0.0.1'], true)) {
+            session()->forget('url.intended');
+
+            return redirect()->route('admin.dashboard.index');
         }
 
         return redirect()->intended(route('admin.dashboard.index'));
