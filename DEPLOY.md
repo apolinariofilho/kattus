@@ -45,3 +45,12 @@ Esta verificação não inclui uma instalação completa em banco novo nem teste
 Teste isolado com MySQL 8.4 e volumes de validação próprios. Corrigidas a migração inicial de evolution_settings e a checagem de usuários no entrypoint, que pulava os seeders.
 Confirmados: migrações e seeders concluídos; exatamente admin@admin.com; senha fornecida pelo ambiente válida; zero contatos, leads, mensagens e instâncias; login por HTTP seguido de dashboard, inbox, leads e conexões com HTTP 200. Reinicialização e recriação do container preservaram o administrador e o banco.
 Integrações externas (WhatsApp e e-mail) dependem de credenciais e não foram exercitadas neste teste.
+
+## Verificações adicionais — v1.0.3
+
+- Sintaxe PHP: 550 arquivos verificados sem erros.
+- Cache Blade: 289 templates compilados e PHP gerado validado sem erros.
+- Sintaxe JavaScript: 46 arquivos compilados verificados com node --check sem erros.
+- Corrigida a pasta de views do módulo Core, ausente no Git por estar vazia; a ausência interrompia php artisan view:cache.
+- Build completo da imagem kattus-crm:1.0.3 concluído; cache Blade repetido dentro da imagem final.
+Essas verificações complementam o teste de instalação, login e persistência da v1.0.2. Não cobrem interação visual no navegador nem envio/recebimento por serviços externos.
