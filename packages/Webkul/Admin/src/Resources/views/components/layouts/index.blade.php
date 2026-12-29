@@ -96,6 +96,8 @@
         html.dark .app-topbar { background-color: {{ $topbarDark }} !important; }
         .app-sidebar { background-color: {{ $sidebarLight }} !important; }
         html.dark .app-sidebar { background-color: {{ $sidebarDark }} !important; }
+        .app-layout { background-color: {{ $sidebarLight }}; }
+        html.dark .app-layout { background-color: {{ $sidebarDark }}; }
         .app-sidebar { top: var(--app-topbar-height, 60px); height: calc(100dvh - var(--app-topbar-height, 60px)); border-top-right-radius: 16px; }
         .app-sidebar > .journal-scroll { display: flex; height: 100%; flex-direction: column; justify-content: flex-start; padding-top: 6px; }
         .app-sidebar > .journal-scroll > nav { flex: none; }
@@ -116,7 +118,8 @@
         .primary-button { color: #fff !important; }
         .app-page-background { min-width: 0; line-height: 1.45; }
         @media (min-width: 1024px) {
-            .app-page-background { padding-top: 16px !important; padding-right: 19px !important; padding-bottom: 25px !important; border-top-left-radius: 16px; }
+            .app-topbar { min-height: 68px; }
+            .app-page-background { margin-inline-start: 70px; min-height: calc(100dvh - var(--app-topbar-height, 68px)); padding-top: 16px !important; padding-inline-start: 16px !important; padding-right: 19px !important; padding-bottom: 25px !important; border-top-left-radius: 16px; }
             .app-page-background > * + * { margin-top: 14px; }
             .app-page-background :where(input:not([type="checkbox"]):not([type="radio"]),select,textarea) { min-height: 34px; }
             .app-page-background :where(button,.primary-button,.secondary-button) { min-height: 31px; }
@@ -191,7 +194,7 @@
         <x-admin::layouts.header />
 
         <div
-            class="group/container sidebar-collapsed flex gap-4"
+            class="app-layout group/container sidebar-collapsed flex gap-4"
             ref="appLayout"
         >
             <!-- Page Sidebar Blade Component -->
