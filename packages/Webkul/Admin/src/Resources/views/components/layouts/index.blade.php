@@ -142,16 +142,12 @@
             .app-topbar { min-height: 54px; justify-content: space-between; }
             .app-topbar > div { min-width: 0; }
             .app-topbar > div:first-child { flex: 1; gap: 4px; }
-            .app-topbar > div:first-child > a { display: inline-flex; flex: none; align-items: center; padding: 4px 6px; border-radius: 10px; background: {{ $appearanceAccent }}12; box-shadow: inset 0 0 0 1px {{ $appearanceAccent }}28; }
-            .app-topbar #mobile-search-toggle { display: grid !important; flex: none; place-items: center; width: 38px; height: 38px; }
             .app-topbar > div:last-child { gap: 4px; }
             .app-topbar > div:last-child button { flex: none; }
             .app-page-background { padding-left: 14px !important; padding-right: 14px !important; }
             .app-page-background > * + * { margin-top: 12px; }
             .app-page-background :where(label) { line-height: 1.4; }
             .app-topbar .mobile-search-slot { display: none; }
-            body.mobile-search-open .app-topbar .mobile-search-slot { display: block; position: absolute; top: 100%; left: 0; width: 100%; padding: 10px 12px; background: inherit; border-bottom: 1px solid #94a3b844; }
-            body.mobile-search-open .app-topbar .mobile-search-slot > div { width: 100% !important; max-width: none !important; margin: 0 !important; }
             .app-topbar #logo-image { width: auto; height: 23px; max-width: 82px; max-height: 23px; object-fit: contain; }
             .app-topbar i { font-size: 16px; }
             .app-mobile-nav { position:fixed; z-index:10003; inset:auto 12px calc(10px + env(safe-area-inset-bottom)); display:grid; width:calc(100% - 24px); max-width:430px; margin-inline:auto; grid-template-columns:repeat(5,minmax(0,1fr)); padding:8px 7px; border:1px solid #94a3b844; border-radius:22px; background:{{ $topbarLight }}; box-shadow:0 16px 40px #02061732, 0 4px 12px #02061716; }
@@ -243,18 +239,12 @@
     <script>
         document.addEventListener('click', function (event) {
             const navToggle = event.target.closest('#mobile-nav-toggle');
-            const searchToggle = event.target.closest('#mobile-search-toggle');
             if (navToggle) {
                 const open = document.body.classList.toggle('mobile-nav-open');
                 document.querySelectorAll('#mobile-nav-toggle').forEach(toggle => {
                     toggle.setAttribute('aria-expanded', String(open));
                     toggle.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
                 });
-            }
-            if (searchToggle) {
-                const open = document.body.classList.toggle('mobile-search-open');
-                searchToggle.setAttribute('aria-expanded', String(open));
-                if (open) requestAnimationFrame(() => document.querySelector('.app-topbar .mobile-search-slot input')?.focus());
             }
             if (event.target.closest('#mobile-nav-backdrop') || event.target.closest('.app-sidebar a[href]:not([href="javascript:void(0)"])')) {
                 document.body.classList.remove('mobile-nav-open');
@@ -263,9 +253,8 @@
         });
         document.addEventListener('keydown', function (event) {
             if (event.key === 'Escape') {
-                document.body.classList.remove('mobile-nav-open', 'mobile-search-open');
+                document.body.classList.remove('mobile-nav-open');
                 document.getElementById('mobile-nav-toggle')?.setAttribute('aria-expanded', 'false');
-                document.getElementById('mobile-search-toggle')?.setAttribute('aria-expanded', 'false');
             }
         });
     </script>

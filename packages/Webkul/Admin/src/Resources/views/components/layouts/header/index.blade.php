@@ -19,7 +19,6 @@
     </div>
 
     <div class="flex items-center gap-1.5">
-        <button id="mobile-search-toggle" type="button" class="hidden rounded-md p-1.5 max-md:block" aria-label="Pesquisar" aria-expanded="false"><i class="icon-search text-2xl" aria-hidden="true"></i></button>
         <!-- Mega Search Bar Vue Component -->
         <div class="mobile-search-slot"><v-mega-search>
             <div class="relative flex w-[525px] max-w-[525px] items-center max-lg:w-[400px] ltr:ml-2.5 rtl:mr-2.5">
@@ -84,6 +83,18 @@
                     >
                         My Account
                     </a>
+
+                    @foreach (menu()->getItems('admin') as $menuItem)
+                        @if (in_array($menuItem->getKey(), ['settings', 'configuration']))
+                            <a
+                                class="flex items-center gap-2 cursor-pointer px-5 py-2 text-base text-gray-800 hover:bg-gray-100 dark:text-white dark:hover:bg-gray-950"
+                                href="{{ $menuItem->getUrl() }}"
+                            >
+                                <span class="{{ $menuItem->getIcon() }} text-lg" aria-hidden="true"></span>
+                                <span>{{ $menuItem->getName() }}</span>
+                            </a>
+                        @endif
+                    @endforeach
 
                     <!--Admin logout-->
                     <x-admin::form
