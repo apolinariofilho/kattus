@@ -78,7 +78,7 @@
 
                 {!! view_render_event('admin.sessions.login.form_controls.before') !!}
 
-                <x-admin::form :action="secure_url(route('admin.session.store', [], false))">
+                <x-admin::form :action="in_array(request()->getHost(), ['localhost', '127.0.0.1'], true) ? url(route('admin.session.store', [], false)) : secure_url(route('admin.session.store', [], false))">
                     <div class="kl-form">
                         <x-admin::form.control-group>
                             <x-admin::form.control-group.label class="required">
