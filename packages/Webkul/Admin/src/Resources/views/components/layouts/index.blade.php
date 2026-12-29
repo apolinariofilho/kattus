@@ -96,6 +96,11 @@
         html.dark .app-topbar { background-color: {{ $topbarDark }} !important; }
         .app-sidebar { background-color: {{ $sidebarLight }} !important; }
         html.dark .app-sidebar { background-color: {{ $sidebarDark }} !important; }
+        .app-sidebar { top: var(--app-topbar-height, 60px); height: calc(100dvh - var(--app-topbar-height, 60px)); }
+        .app-sidebar > .journal-scroll { display: flex; height: 100%; flex-direction: column; justify-content: center; }
+        .app-sidebar > .journal-scroll > nav { flex: none; }
+        .sidebar-collapsed .app-sidebar > .journal-scroll > nav > div > a { justify-content: center; }
+        .sidebar-collapsed .app-sidebar > .journal-scroll > nav > div > a > span { flex: none; }
         body, #app .app-page-background { background-color: {{ $appearanceLightBackground }} !important; }
         html.dark body, html.dark #app .app-page-background { background-color: {{ $appearanceDarkBackground }} !important; }
         .bg-brandColor, .primary-button, .bg-blue-500, .bg-blue-600, .bg-blue-700, .bg-sky-500, .bg-sky-600, .bg-sky-700 {
@@ -234,6 +239,13 @@
         });
     </script>
     <script>
+        (function () {
+            const topbar = document.querySelector('.app-topbar');
+            if (! topbar) return;
+            const syncTopbarHeight = () => document.documentElement.style.setProperty('--app-topbar-height', `${topbar.getBoundingClientRect().height}px`);
+            syncTopbarHeight();
+            new ResizeObserver(syncTopbarHeight).observe(topbar);
+        })();
         document.addEventListener('click', function (event) {
             const navToggle = event.target.closest('#mobile-services-toggle');
             if (navToggle) {

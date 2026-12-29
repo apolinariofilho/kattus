@@ -1,7 +1,7 @@
 <div
     ref="sidebar"
     id="mobile-navigation"
-    class="app-sidebar duration-80 fixed top-[60px] z-[10002] h-full w-[200px] border-r border-gray-200 bg-white pt-1 transition-all group-[.sidebar-collapsed]/container:w-[70px] dark:border-gray-800 dark:bg-gray-900 max-lg:hidden"
+    class="app-sidebar duration-80 fixed z-[10002] w-[200px] border-r border-gray-200 bg-white transition-all group-[.sidebar-collapsed]/container:w-[70px] dark:border-gray-800 dark:bg-gray-900 max-lg:hidden"
     @mouseover="handleMouseOver"
     @mouseleave="handleMouseLeave"
 >
