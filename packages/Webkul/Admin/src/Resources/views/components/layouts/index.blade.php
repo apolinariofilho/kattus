@@ -139,6 +139,13 @@
             .app-topbar #logo-image { height: 27px; max-width: 138px; object-fit: contain; }
         }
         @media (max-width: 767px) {
+            .app-topbar { min-height: 54px; justify-content: space-between; }
+            .app-topbar > div { min-width: 0; }
+            .app-topbar > div:first-child { flex: 1; gap: 4px; }
+            .app-topbar #mobile-header-nav-toggle { display: grid !important; flex: none; place-items: center; width: 38px; height: 38px; }
+            .app-topbar #mobile-search-toggle { display: grid !important; flex: none; place-items: center; width: 38px; height: 38px; }
+            .app-topbar > div:last-child { gap: 4px; }
+            .app-topbar > div:last-child button { flex: none; }
             .app-page-background { padding-left: 14px !important; padding-right: 14px !important; }
             .app-page-background > * + * { margin-top: 12px; }
             .app-page-background :where(label) { line-height: 1.4; }
@@ -235,12 +242,14 @@
     </script>
     <script>
         document.addEventListener('click', function (event) {
-            const navToggle = event.target.closest('#mobile-nav-toggle');
+            const navToggle = event.target.closest('#mobile-nav-toggle, #mobile-header-nav-toggle');
             const searchToggle = event.target.closest('#mobile-search-toggle');
             if (navToggle) {
                 const open = document.body.classList.toggle('mobile-nav-open');
-                navToggle.setAttribute('aria-expanded', String(open));
-                navToggle.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+                document.querySelectorAll('#mobile-nav-toggle, #mobile-header-nav-toggle').forEach(toggle => {
+                    toggle.setAttribute('aria-expanded', String(open));
+                    toggle.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+                });
             }
             if (searchToggle) {
                 const open = document.body.classList.toggle('mobile-search-open');

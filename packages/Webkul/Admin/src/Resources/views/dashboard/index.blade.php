@@ -3,10 +3,29 @@
         @lang('admin::app.dashboard.index.title')
     </x-slot>
 
+    @push('styles')
+        <style>
+            @media (max-width: 767px) {
+                .dashboard-header, .dashboard-body, .dashboard-left, .dashboard-right { min-width: 0; width: 100%; }
+                .dashboard-body, .dashboard-products, .dashboard-revenue-content { flex-direction: column; }
+                .dashboard-left, .dashboard-right { flex: none; }
+                .dashboard-products > * { width: 100%; min-width: 0; }
+                .dashboard-overall-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+                .dashboard-overall-grid > div { min-width: 0; padding: 12px; }
+                .dashboard-overall-grid > div > div { flex-wrap: wrap; }
+                .dashboard-revenue-content > div { min-width: 0; width: 100%; }
+                .dashboard-revenue-content > div:first-child { flex-direction: row; }
+                .dashboard-revenue-content > div:first-child > div { min-width: 0; flex: 1; padding: 12px; }
+                .dashboard-body canvas { max-width: 100% !important; }
+                .dashboard-body .flex.justify-center.gap-5 { flex-wrap: wrap; gap: 8px; }
+            }
+        </style>
+    @endpush
+
     <!-- Head Details Section -->
     {!! view_render_event('admin.dashboard.index.header.before') !!}
 
-    <div class="mb-5 flex items-center justify-between gap-4 max-sm:flex-wrap">
+    <div class="dashboard-header mb-5 flex items-center justify-between gap-4 max-sm:flex-wrap">
         {!! view_render_event('admin.dashboard.index.header.left.before') !!}
 
         <div class="grid gap-1.5">
@@ -36,11 +55,11 @@
     <!-- Body Component -->
     {!! view_render_event('admin.dashboard.index.content.before') !!}
 
-    <div class="mt-3.5 flex gap-4 max-xl:flex-wrap">
+    <div class="dashboard-body mt-3.5 flex gap-4 max-xl:flex-wrap">
         <!-- Left Section -->
         {!! view_render_event('admin.dashboard.index.content.left.before') !!}
 
-        <div class="flex flex-1 flex-col gap-4 max-xl:flex-auto">
+        <div class="dashboard-left flex flex-1 flex-col gap-4 max-xl:flex-auto">
             <!-- Revenue Stats -->
             @include('admin::dashboard.index.revenue')
 
@@ -50,7 +69,7 @@
             <!-- Total Leads Stats -->
             @include('admin::dashboard.index.total-leads')
 
-            <div class="flex gap-4 [&>*]:flex-1">
+            <div class="dashboard-products flex gap-4 [&>*]:flex-1">
                 <!-- Total Products -->
                 @include('admin::dashboard.index.top-selling-products')
 
@@ -64,7 +83,7 @@
         <!-- Right Section -->
         {!! view_render_event('admin.dashboard.index.content.right.before') !!}
 
-        <div class="flex w-[378px] max-w-full flex-col gap-4 max-sm:w-full">
+        <div class="dashboard-right flex w-[378px] max-w-full flex-col gap-4 max-sm:w-full">
             <!-- Revenue by Types -->
             @include('admin::dashboard.index.open-leads-by-states')
 
