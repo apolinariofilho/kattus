@@ -13,17 +13,12 @@
     @push('styles')
         <style>
             .kl-login { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(420px, .9fr); background: #f5f7fb; color: #14213d; }
-            .kl-showcase { position: relative; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; padding: clamp(32px, 5vw, 72px); background: radial-gradient(circle at 76% 20%, #144caa 0, transparent 34%), linear-gradient(145deg, #061747, #071137 62%, #0b286a); color: #fff; }
+            .kl-showcase { position: relative; display: grid; place-items: center; overflow: hidden; padding: clamp(32px, 5vw, 72px); background: radial-gradient(circle at 76% 20%, #144caa 0, transparent 34%), linear-gradient(145deg, #061747, #071137 62%, #0b286a); color: #fff; }
             .kl-showcase::before, .kl-showcase::after { content: ''; position: absolute; border: 1px solid rgba(255,255,255,.12); border-radius: 50%; pointer-events: none; }
             .kl-showcase::before { width: 620px; height: 620px; right: -260px; top: -220px; box-shadow: 0 0 0 88px rgba(255,255,255,.025), 0 0 0 176px rgba(255,255,255,.018); }
             .kl-showcase::after { width: 430px; height: 430px; left: -230px; bottom: -245px; box-shadow: 0 0 0 90px rgba(255,255,255,.025); }
-            .kl-brand, .kl-showcase-copy, .kl-showcase-bottom { position: relative; z-index: 1; }
-            .kl-brand { display: inline-flex; align-items: center; gap: 12px; width: fit-content; font-size: 22px; font-weight: 700; letter-spacing: -.04em; }
-            .kl-brand-mark { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px; background: #1685ed; box-shadow: 0 12px 28px #00123455; font-size: 25px; font-weight: 800; line-height: 1; }
-            .kl-showcase-copy { max-width: 570px; padding: 24px 0; }
-            .kl-showcase-copy h1 { font-size: clamp(38px, 4.1vw, 66px); font-weight: 700; letter-spacing: -.055em; line-height: 1.1; }
-            .kl-showcase-copy p { max-width: 440px; margin-top: 20px; color: #bacbf0; font-size: 16px; line-height: 1.7; }
-            .kl-showcase-bottom { color: #9eb5e6; font-size: 12px; }
+            .kl-showcase-art { position: relative; z-index: 1; width: min(46vw, 360px); aspect-ratio: 1; border: 1px solid #ffffff2a; border-radius: 28%; transform: rotate(-18deg); box-shadow: 0 0 0 42px #ffffff09, 0 0 0 84px #ffffff06, 0 30px 80px #0004; }
+            .kl-showcase-art::before { content: ''; position: absolute; inset: 24%; border: 24px solid #2c91ff; border-left-color: transparent; border-radius: 36%; transform: rotate(45deg); filter: drop-shadow(0 12px 28px #002f8e); }
             .kl-panel { display: grid; place-items: center; padding: 40px 28px; }
             .kl-content { width: min(100%, 420px); }
             .kl-logo { display: block; width: auto; max-width: min(100%, 230px); height: auto; max-height: 74px; object-fit: contain; object-position: left center; margin-bottom: 42px; }
@@ -54,12 +49,7 @@
 
     <main class="kl-login">
         <aside class="kl-showcase" aria-hidden="true">
-            <div class="kl-brand"><span class="kl-brand-mark">K</span><span>Kattus</span></div>
-            <div class="kl-showcase-copy">
-                <h1>Seu trabalho,<br>em um só lugar.</h1>
-                <p>Conversas, contatos e oportunidades organizados para você seguir em frente.</p>
-            </div>
-            <div class="kl-showcase-bottom">Kattus CRM</div>
+            <div class="kl-showcase-art"></div>
         </aside>
 
         <section class="kl-panel" aria-label="Entrar no Kattus">
