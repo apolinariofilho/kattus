@@ -32,3 +32,10 @@
 ## Observação de manutenção
 
 Este repositório deve receber o código-fonte do CRM e as migrações versionadas. Não importar volumes ou conteúdo de `storage/` para o Git. Configuração de chaves e senha é feita somente no ambiente de deploy.
+
+## Validação da imagem — v1.0.1
+
+Build completo executado com sucesso usando `docker build -t kattus-crm:1.0 .`.
+A imagem foi verificada com Laravel 10.48.20, validação da configuração Apache e sintaxe do entrypoint.
+O Dockerfile inclui a extensão PHP calendar, prepara cache/storage e normaliza o entrypoint para Linux.
+Esta verificação não inclui uma instalação completa em banco novo nem testes das integrações externas.
