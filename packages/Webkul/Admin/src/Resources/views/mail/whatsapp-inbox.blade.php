@@ -1,0 +1,17 @@
+<x-admin::layouts>
+<x-slot:title>Inbox WhatsApp</x-slot>
+<div class="mx-auto max-w-7xl text-slate-100">
+ <header class="mb-5 flex items-center justify-between"><div><h1 class="text-xl font-bold">Inbox WhatsApp</h1><p class="mt-1 text-sm text-slate-400">Conversas recebidas pelos canais aos quais você tem acesso.</p></div><a href="{{ route('admin.settings.evolution.connections') }}" class="secondary-button">Gerenciar canais</a></header>
+ <div class="grid min-h-[620px] overflow-hidden rounded-xl border border-slate-700 bg-slate-900 md:grid-cols-[320px_1fr]" data-wa-inbox data-latest-id="{{ $latestMessageId }}">
+  <aside class="border-b border-slate-700 md:border-b-0 md:border-r"><div class="border-b border-slate-700 p-4"><h2 class="font-semibold">Conversas</h2><p class="mt-1 text-xs text-slate-400">{{ $chats->count() }} conversas</p></div>
+   @forelse($chats as $item)<a href="{{ route('admin.mail.whatsapp',['chat'=>$item->instance_name.'|'.$item->remote_jid]) }}" class="block border-b border-slate-800 p-4 hover:bg-slate-800 {{ $selected && $selected->remote_jid===$item->remote_jid && $selected->instance_name===$item->instance_name?'bg-slate-800':'' }}"><div class="flex justify-between gap-3"><strong class="truncate text-sm">{{ $item->contact_name ?: $item->remote_jid }}</strong><time class="shrink-0 text-[10px] text-slate-500">{{ \Carbon\Carbon::parse($item->sent_at)->format('d/m H:i') }}</time></div><p class="mt-1 truncate text-xs text-slate-400">{{ $item->instance_name }} · {{ $item->last_message }}</p></a>@empty<div class="p-8 text-center"><div class="text-2xl text-slate-600">☏</div><p class="mt-2 text-sm font-medium">Nenhuma mensagem recebida</p><p class="mt-1 text-xs text-slate-500">Verifique a URL pública do webhook e o acesso do canal.</p></div>@endforelse
+  </aside>
+  <section class="flex min-h-[520px] flex-col">
+   @if($selected)<header class="border-b border-slate-700 px-5 py-4"><h2 class="font-semibold">{{ $selected->contact_name ?: $selected->remote_jid }}</h2><p class="mt-1 text-xs text-slate-400">{{ $selected->remote_jid }} · {{ $selected->instance_name }}</p></header><div class="flex-1 space-y-3 overflow-y-auto bg-slate-950/40 p-5">@foreach($thread as $message)<div class="flex {{ $message->from_me?'justify-end':'' }}"><article class="max-w-[78%] rounded-xl px-4 py-3 {{ $message->from_me?'bg-sky-800 text-white':'border border-slate-700 bg-slate-800 text-slate-100' }}"><p class="whitespace-pre-wrap break-words text-sm">{{ $message->body }}</p><time class="mt-2 block text-right text-[10px] opacity-60">{{ \Carbon\Carbon::parse($message->sent_at)->format('d/m/Y H:i') }}</time></article></div>@endforeach</div><footer class="border-t border-slate-700 p-3 text-center text-xs text-slate-500">Envio de respostas pelo inbox ainda não está habilitado.</footer>@else<div class="grid flex-1 place-items-center p-8 text-center"><div><div class="text-3xl text-slate-600">☏</div><p class="mt-3 font-medium">Selecione uma conversa</p><p class="mt-1 text-sm text-slate-500">As mensagens recebidas aparecerão aqui.</p></div></div>@endif
+  </section>
+ </div>
+</div>
+@push('scripts')<script>
+setInterval(async()=>{const box=document.querySelector('[data-wa-inbox]');if(!box)return;try{const r=await fetch(@json(route('admin.mail.whatsapp.sync')),{headers:{Accept:'application/json'}});if(!r.ok)return;const d=await r.json();if(d.latest_id&&d.latest_id!==box.dataset.latestId)location.reload()}catch(e){}},12000);
+</script>@endpush
+</x-admin::layouts>

@@ -1,0 +1,34 @@
+<?php
+
+namespace Webkul\Installer\Database\Seeders\User;
+
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+class UserSeeder extends Seeder
+{
+    /**
+     * Seed the application's database.
+     *
+     * @param  array  $parameters
+     * @return void
+     */
+    public function run($parameters = [])
+    {
+        DB::table('users')->delete();
+
+        DB::table('users')->insert([
+            'id'              => 1,
+            'name'            => 'Admin',
+            'email'           => env('ADMIN_EMAIL', 'admin@admin.com'),
+            'password'        => bcrypt(env('ADMIN_PASSWORD') ?: Str::random(64)),
+            // 'api_token'       => Str::random(80),
+            'created_at'      => date('Y-m-d H:i:s'),
+            'updated_at'      => date('Y-m-d H:i:s'),
+            'status'          => 1,
+            'role_id'         => 1,
+            'view_permission' => 'global',
+        ]);
+    }
+}

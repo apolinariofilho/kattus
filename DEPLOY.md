@@ -1,0 +1,34 @@
+# Kattus CRM — deploy e recuperação
+
+## Segredos e dados
+
+- Nunca versionar `.env`, senhas, chaves Evolution, banco, `storage/`, mídia ou backups.
+- `ADMIN_EMAIL` é `admin@admin.com` por padrão. Defina `ADMIN_PASSWORD` como segredo obrigatório do ambiente de deploy; não use valor de exemplo.
+- Cada instalação começa com banco novo. Rode as migrations e os seeders oficiais: eles criam as tabelas, papéis, funil inicial e somente o administrador, sem contatos, leads ou mensagens de exemplo.
+- Persistir `storage/` e o volume MySQL fora da imagem. Atualizar a imagem nunca deve apagar esses volumes.
+
+## Instalação nova
+
+1. Configure `APP_KEY`, `APP_URL`, `DB_*`, `ADMIN_EMAIL` e `ADMIN_PASSWORD` como segredos/variáveis no provedor.
+2. Crie um banco vazio e execute `composer install --no-dev --optimize-autoloader` na imagem.
+3. Rode `php artisan key:generate --force` apenas na primeira instalação, `php artisan migrate --force` e `php artisan db:seed --force`.
+4. Acesse o instalador e informe `admin@admin.com` e a senha fornecida no deploy. Nunca grave a senha em Dockerfile, compose versionado ou documentação.
+5. Rode `php artisan storage:link` e `php artisan optimize`.
+
+## Atualizações
+
+- Faça backup do banco e de `storage/` antes de atualizar.
+- Construa imagem pelo commit, implante e rode `php artisan migrate --force`, depois `php artisan optimize:clear` e `php artisan optimize`.
+- Não recrie nem zere volumes persistentes em atualização. A rotina de instalação nova é separada da rotina de deploy.
+
+## Limites e desempenho incluídos
+
+- Uploads do inbox: limite de aplicação de 100 MiB. O PHP também precisa aceitar `upload_max_filesize=100M` e `post_max_size=110M` (`public/.user.ini`).
+- Inbox carrega no máximo mil mensagens de prévia e não lê o JSON de mídia/base64 nessa lista. A conversa aberta lê seu histórico paginado/limitado.
+- Sincronização por polling é limitada por instância a uma chamada Evolution por minuto, evitando chamadas repetidas em cada visita e no ciclo de 12 segundos.
+- Horários usam `America/Sao_Paulo`.
+- A barra inferior móvel oferece Painel, Correio, Leads, Contatos e Menu; o menu lateral continua disponível.
+
+## Observação de manutenção
+
+Este repositório deve receber o código-fonte do CRM e as migrações versionadas. Não importar volumes ou conteúdo de `storage/` para o Git. Configuração de chaves e senha é feita somente no ambiente de deploy.
