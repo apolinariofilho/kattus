@@ -33,7 +33,7 @@
 
                     <template v-else>
                         <div
-                            class="row grid min-h-[47px] items-center gap-2.5 border-b bg-gray-50 px-4 py-2.5 text-black dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300"
+                            class="row hidden min-h-[47px] items-center gap-2.5 border-b bg-gray-50 px-4 py-2.5 text-black dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 sm:grid"
                             :style="`grid-template-columns: repeat(${gridsCount}, minmax(0, 1fr))`"
                         >
                             <!-- Mass Actions -->
@@ -105,7 +105,7 @@
                     <template v-else>
                         <template v-if="available.records.length">
                             <div
-                                class="row grid items-center gap-2.5 border-b px-4 py-4 text-black transition-all hover:bg-gray-50 dark:border-gray-800 dark:text-gray-300 dark:hover:bg-gray-950"
+                                class="row hidden items-center gap-2.5 border-b px-4 py-4 text-black transition-all hover:bg-gray-50 dark:border-gray-800 dark:text-gray-300 dark:hover:bg-gray-950 sm:grid"
                                 v-for="record in available.records"
                                 :style="`grid-template-columns: repeat(${gridsCount}, minmax(0, 1fr))`"
                             >
@@ -150,6 +150,67 @@
                                     >
                                     </span>
                                 </p>
+                            </div>
+
+                            <div
+                                class="m-3 rounded-xl border border-gray-200 bg-white p-4 text-gray-900 shadow-sm dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 sm:hidden"
+                                v-for="record in available.records"
+                                :key="`mobile-${record[available.meta.primary_column]}`"
+                            >
+                                <div class="flex items-start gap-3 border-b border-gray-100 pb-3 dark:border-gray-800">
+                                    <label
+                                        v-if="available.massActions.length"
+                                        :for="`mobile_select_record_${record[available.meta.primary_column]}`"
+                                        class="flex items-center"
+                                        style="min-height:40px; min-width:40px;"
+                                    >
+                                        <input
+                                            type="checkbox"
+                                            :id="`mobile_select_record_${record[available.meta.primary_column]}`"
+                                            :value="record[available.meta.primary_column]"
+                                            v-model="applied.massActions.indices"
+                                            class="peer sr-only"
+                                        >
+                                        <span class="icon-checkbox-outline peer-checked:icon-checkbox-select cursor-pointer text-2xl text-gray-500 peer-checked:text-brandColor"></span>
+                                    </label>
+
+                                    <div class="min-w-0 flex-1">
+                                        <template v-for="column in available.columns">
+                                            <div
+                                                v-if="column.visibility && ['person_name', 'name', 'title', 'subject'].includes(column.index)"
+                                                class="min-w-0 text-sm font-semibold"
+                                                style="overflow-wrap: anywhere;"
+                                                v-html="record[column.index]"
+                                            ></div>
+                                        </template>
+                                    </div>
+
+                                    <div v-if="available.actions.length" class="flex shrink-0 items-center gap-1">
+                                        <button
+                                            v-for="action in record.actions"
+                                            type="button"
+                                            class="flex items-center justify-center rounded-lg text-xl text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+                                            style="min-height:40px; min-width:40px;"
+                                            :class="action.icon"
+                                            :title="action.title"
+                                            :aria-label="action.title"
+                                            @click="performAction(action)"
+                                        ><span v-if="! action.icon" v-text="action.title"></span></button>
+                                    </div>
+                                </div>
+
+                                <dl class="grid gap-2 pt-3">
+                                    <template v-for="column in available.columns">
+                                        <div
+                                            v-if="column.visibility && ! ['person_name', 'name', 'title', 'subject'].includes(column.index) && record[column.index] !== null && record[column.index] !== ''"
+                                            class="grid min-w-0 items-start gap-2 text-xs"
+                                            style="grid-template-columns:minmax(80px,34%) minmax(0,1fr);"
+                                        >
+                                            <dt class="text-gray-500 dark:text-gray-400" v-html="column.label"></dt>
+                                            <dd class="min-w-0 text-right" style="overflow-wrap: anywhere;" v-html="record[column.index]"></dd>
+                                        </div>
+                                    </template>
+                                </dl>
                             </div>
                         </template>
 
