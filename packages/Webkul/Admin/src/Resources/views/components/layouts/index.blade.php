@@ -96,8 +96,8 @@
         html.dark .app-topbar { background-color: {{ $topbarDark }} !important; }
         .app-sidebar { background-color: {{ $sidebarLight }} !important; }
         html.dark .app-sidebar { background-color: {{ $sidebarDark }} !important; }
-        .app-sidebar { top: var(--app-topbar-height, 60px); height: calc(100dvh - var(--app-topbar-height, 60px)); padding-top: 8px; border-top-right-radius: 16px; }
-        .app-sidebar > .journal-scroll { display: flex; height: 100%; flex-direction: column; justify-content: flex-start; }
+        .app-sidebar { top: var(--app-topbar-height, 60px); height: calc(100dvh - var(--app-topbar-height, 60px)); border-top-right-radius: 16px; }
+        .app-sidebar > .journal-scroll { display: flex; height: 100%; flex-direction: column; justify-content: center; }
         .app-sidebar > .journal-scroll > nav { flex: none; }
         .sidebar-collapsed .app-sidebar > .journal-scroll > nav > div > a { justify-content: center; }
         .sidebar-collapsed .app-sidebar > .journal-scroll > nav > div > a > span { flex: none; }
