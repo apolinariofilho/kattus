@@ -159,13 +159,13 @@
             html.dark .app-mobile-nav { background:{{ $topbarDark }}; border-color:#ffffff24; box-shadow:0 16px 40px #0009, 0 4px 12px #0006; }
             .app-mobile-nav a,.app-mobile-nav button { position:relative; display:flex; min-width:0; min-height:50px; flex-direction:column; align-items:center; justify-content:center; gap:3px; border:0; border-radius:16px; background:transparent; color:#64748b; font-size:10px; font-weight:600; text-decoration:none; -webkit-tap-highlight-color:transparent; transition:color .2s ease, transform .25s ease; }
             html.dark .app-mobile-nav a,html.dark .app-mobile-nav button { color:#cbd5e1; }
-            .app-mobile-nav a[aria-current="page"] { color:{{ $appearanceAccent }}; transform:translateY(-8px); }
-            .app-mobile-nav a[aria-current="page"]::before { content:""; position:absolute; z-index:-1; top:-11px; left:50%; width:46px; height:46px; transform:translateX(-50%); border-radius:50%; background:{{ $topbarLight }}; box-shadow:0 -5px 12px #0206171c, inset 0 0 0 1px #94a3b844; }
-            html.dark .app-mobile-nav a[aria-current="page"]::before { background:{{ $topbarDark }}; box-shadow:0 -5px 12px #0007, inset 0 0 0 1px #ffffff24; }
-            .app-mobile-nav a[aria-current="page"]::after { content:""; position:absolute; z-index:-1; top:-7px; left:50%; width:38px; height:38px; transform:translateX(-50%); border-radius:50%; background:{{ $appearanceAccent }}24; }
+            .app-mobile-nav :is(a,button)[aria-current="page"] { color:{{ $appearanceAccent }}; transform:translateY(-8px); }
+            .app-mobile-nav :is(a,button)[aria-current="page"]::before { content:""; position:absolute; z-index:-1; top:-11px; left:50%; width:46px; height:46px; transform:translateX(-50%); border-radius:50%; background:{{ $topbarLight }}; box-shadow:0 -5px 12px #0206171c, inset 0 0 0 1px #94a3b844; }
+            html.dark .app-mobile-nav :is(a,button)[aria-current="page"]::before { background:{{ $topbarDark }}; box-shadow:0 -5px 12px #0007, inset 0 0 0 1px #ffffff24; }
+            .app-mobile-nav :is(a,button)[aria-current="page"]::after { content:""; position:absolute; z-index:-1; top:-7px; left:50%; width:38px; height:38px; transform:translateX(-50%); border-radius:50%; background:{{ $appearanceAccent }}24; }
             .app-mobile-nav svg { width:18px; height:18px; flex:none; }
-            .app-mobile-nav a[aria-current="page"] svg { transform:translateY(-4px); }
-            .app-mobile-nav a[aria-current="page"] span { transform:translateY(2px); }
+            .app-mobile-nav :is(a,button)[aria-current="page"] svg { transform:translateY(-4px); }
+            .app-mobile-nav :is(a,button)[aria-current="page"] span { transform:translateY(2px); }
             .app-mobile-nav a:focus-visible,.app-mobile-nav button:focus-visible { outline:2px solid {{ $appearanceAccent }}; outline-offset:2px; }
             body.mobile-nav-open .app-mobile-nav { display:none; }
             .app-sidebar { bottom:0; height:calc(100dvh - 60px); padding-bottom:env(safe-area-inset-bottom); }
@@ -218,7 +218,7 @@
             <a href="{{ url('/admin/mail/inbox') }}" @if(request()->is('admin/mail/*')) aria-current="page" @endif><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg><span>Correio</span></a>
             <a href="{{ route('admin.leads.index') }}" @if(request()->is('admin/leads*')) aria-current="page" @endif><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M19 8v8m-4-4h8"/></svg><span>Leads</span></a>
             <a href="{{ url('/admin/contacts/persons') }}" @if(request()->is('admin/contacts/*')) aria-current="page" @endif><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 5h5v14h-5"/></svg><span>Contatos</span></a>
-            <button id="mobile-nav-toggle" type="button" aria-label="Abrir menu" aria-controls="mobile-navigation" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button>
+            <button id="mobile-services-toggle" type="button" aria-label="Abrir Serviços" aria-controls="mobile-navigation" aria-expanded="false" @if(request()->is('admin/activities*') || request()->is('admin/admin/products*') || request()->is('admin/quotes*')) aria-current="page" @endif><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Serviços</span></button>
         </nav>
 
         {!! view_render_event('admin.layout.content.after') !!}
@@ -243,23 +243,24 @@
     </script>
     <script>
         document.addEventListener('click', function (event) {
-            const navToggle = event.target.closest('#mobile-nav-toggle');
+            const navToggle = event.target.closest('#mobile-services-toggle');
             if (navToggle) {
                 const open = document.body.classList.toggle('mobile-nav-open');
-                document.querySelectorAll('#mobile-nav-toggle').forEach(toggle => {
+                if (open) document.querySelector('.app-sidebar .sidebar-services')?.setAttribute('open', '');
+                document.querySelectorAll('#mobile-services-toggle').forEach(toggle => {
                     toggle.setAttribute('aria-expanded', String(open));
-                    toggle.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+                    toggle.setAttribute('aria-label', open ? 'Fechar Serviços' : 'Abrir Serviços');
                 });
             }
             if (event.target.closest('#mobile-nav-backdrop') || event.target.closest('.app-sidebar a[href]:not([href="javascript:void(0)"])')) {
                 document.body.classList.remove('mobile-nav-open');
-                document.getElementById('mobile-nav-toggle')?.setAttribute('aria-expanded', 'false');
+                document.getElementById('mobile-services-toggle')?.setAttribute('aria-expanded', 'false');
             }
         });
         document.addEventListener('keydown', function (event) {
             if (event.key === 'Escape') {
                 document.body.classList.remove('mobile-nav-open');
-                document.getElementById('mobile-nav-toggle')?.setAttribute('aria-expanded', 'false');
+                document.getElementById('mobile-services-toggle')?.setAttribute('aria-expanded', 'false');
             }
         });
     </script>
