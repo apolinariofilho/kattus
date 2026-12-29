@@ -8,4 +8,12 @@ export default defineConfig({
             refresh: true,
         }),
     ],
+    build: {
+        rollupOptions: {
+            output: {
+                entryFileNames: 'kattus-[name]-[hash].js',
+                chunkFileNames: 'kattus-[name]-[hash].js',
+            },
+        },
+    },
 });
