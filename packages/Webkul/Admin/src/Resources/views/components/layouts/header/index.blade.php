@@ -35,15 +35,6 @@
     </div>
 
     <div class="flex items-center gap-2.5">
-        <!-- Dark mode -->
-        <v-dark>
-            <div class="flex">
-                <span
-                    class="{{ request()->cookie('dark_mode') ? 'icon-light' : 'icon-dark' }} p-1.5 rounded-md text-2xl cursor-pointer transition-all hover:bg-gray-100 dark:hover:bg-gray-950"
-                ></span>
-            </div>
-        </v-dark>
-
         <!-- Admin profile -->
         <x-admin::dropdown position="bottom-right">
             <x-slot:toggle>
@@ -63,19 +54,6 @@
 
             <!-- Admin Dropdown -->
             <x-slot:content class="!p-0">
-                <div class="flex items-center gap-1.5 border border-b-gray-300 px-5 py-2.5 dark:border-gray-800">
-                    <img
-                        src="{{ url('cache/logo.png') }}"
-                        width="24"
-                        height="24"
-                    />
-
-                    <!-- Version -->
-                    <p class="text-gray-400">
-                        Version: v{{ core()->version() }}
-                    </p>
-                </div>
-
                 <div class="grid gap-1 pb-2.5">
                     <a
                         class="cursor-pointer px-5 py-2 text-base text-gray-800 hover:bg-gray-100 dark:text-white dark:hover:bg-gray-950"
@@ -95,6 +73,8 @@
                             </a>
                         @endif
                     @endforeach
+
+                    <v-dark></v-dark>
 
                     <!--Admin logout-->
                     <x-admin::form
@@ -567,13 +547,10 @@
         type="text/x-template"
         id="v-dark-template"
     >
-        <div class="flex">
-            <span
-                class="cursor-pointer rounded-md p-1.5 text-2xl transition-all hover:bg-gray-100 dark:hover:bg-gray-950"
-                :class="[isDarkMode ? 'icon-light' : 'icon-dark']"
-                @click="toggle"
-            ></span>
-        </div>
+        <button type="button" class="flex w-full cursor-pointer items-center gap-2 px-5 py-2 text-base text-gray-800 hover:bg-gray-100 dark:text-white dark:hover:bg-gray-950" :aria-label="isDarkMode ? 'Ativar tema claro' : 'Ativar tema escuro'" :aria-pressed="Boolean(isDarkMode)" @click="toggle">
+            <span class="text-lg" :class="isDarkMode ? 'icon-light' : 'icon-dark'" aria-hidden="true"></span>
+            <span v-text="isDarkMode ? 'Tema claro' : 'Tema escuro'"></span>
+        </button>
     </script>
 
     <script type="module">
