@@ -96,8 +96,8 @@
         html.dark .app-topbar { background-color: {{ $topbarDark }} !important; }
         .app-sidebar { background-color: {{ $sidebarLight }} !important; }
         html.dark .app-sidebar { background-color: {{ $sidebarDark }} !important; }
-        .app-sidebar { top: var(--app-topbar-height, 60px); height: calc(100dvh - var(--app-topbar-height, 60px)); }
-        .app-sidebar > .journal-scroll { display: flex; height: 100%; flex-direction: column; justify-content: center; }
+        .app-sidebar { top: var(--app-topbar-height, 60px); height: calc(100dvh - var(--app-topbar-height, 60px)); padding-top: 8px; border-top-right-radius: 16px; }
+        .app-sidebar > .journal-scroll { display: flex; height: 100%; flex-direction: column; justify-content: flex-start; }
         .app-sidebar > .journal-scroll > nav { flex: none; }
         .sidebar-collapsed .app-sidebar > .journal-scroll > nav > div > a { justify-content: center; }
         .sidebar-collapsed .app-sidebar > .journal-scroll > nav > div > a > span { flex: none; }
@@ -116,7 +116,7 @@
         .primary-button { color: #fff !important; }
         .app-page-background { min-width: 0; line-height: 1.45; }
         @media (min-width: 1024px) {
-            .app-page-background { padding-top: 16px !important; padding-right: 19px !important; padding-bottom: 25px !important; }
+            .app-page-background { padding-top: 16px !important; padding-right: 19px !important; padding-bottom: 25px !important; border-top-left-radius: 16px; }
             .app-page-background > * + * { margin-top: 14px; }
             .app-page-background :where(input:not([type="checkbox"]):not([type="radio"]),select,textarea) { min-height: 34px; }
             .app-page-background :where(button,.primary-button,.secondary-button) { min-height: 31px; }
