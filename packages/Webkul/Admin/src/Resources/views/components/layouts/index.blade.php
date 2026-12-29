@@ -110,6 +110,9 @@
         }
         .primary-button { color: #fff !important; }
         .app-page-background { min-width: 0; line-height: 1.45; }
+        .sidebar-services summary { list-style: none; }
+        .sidebar-services summary::-webkit-details-marker { display: none; }
+        .sidebar-services[open] .services-chevron { transform: rotate(180deg); }
         @media (min-width: 1024px) {
             .app-page-background { padding-top: 16px !important; padding-right: 19px !important; padding-bottom: 25px !important; }
             .app-page-background > * + * { margin-top: 14px; }
@@ -124,6 +127,8 @@
             .app-sidebar nav a { min-height: 42px; padding: 8px 10px; }
             .app-sidebar nav a > div { display: flex !important; }
             .app-sidebar nav a > span { font-size: 18px; }
+            .app-sidebar .sidebar-services summary > span:nth-child(2), .app-sidebar .sidebar-services .services-chevron, .app-sidebar .sidebar-services-options a > span:last-child { display: block !important; }
+            .app-sidebar .sidebar-services-options { padding-left: 22px !important; }
             .app-sidebar .sidebar-submenu { position: static !important; display: flex !important; background: transparent !important; }
             .app-sidebar .sidebar-submenu-inner { position: static !important; display: block !important; min-width: 0; width: 100%; height: auto; padding: 0; border: 0; background: transparent !important; }
             .app-sidebar .sidebar-submenu-inner > div { height: auto; overflow: visible; }
