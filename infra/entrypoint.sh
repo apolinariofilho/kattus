@@ -23,7 +23,7 @@ until php artisan migrate --force --no-interaction; do
     sleep 2
 done
 
-if ! php artisan tinker --execute='exit(\Illuminate\Support\Facades\Schema::hasTable("users") && \Illuminate\Support\Facades\DB::table("users")->exists() ? 0 : 1);' >/dev/null 2>&1; then
+if ! php -r 'require "vendor/autoload.php"; $app = require "bootstrap/app.php"; $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); exit(Illuminate\Support\Facades\DB::table("users")->exists() ? 0 : 1);' >/dev/null 2>&1; then
     php artisan db:seed --force --no-interaction
 fi
 

@@ -39,3 +39,9 @@ Build completo executado com sucesso usando `docker build -t kattus-crm:1.0 .`.
 A imagem foi verificada com Laravel 10.48.20, validação da configuração Apache e sintaxe do entrypoint.
 O Dockerfile inclui a extensão PHP calendar, prepara cache/storage e normaliza o entrypoint para Linux.
 Esta verificação não inclui uma instalação completa em banco novo nem testes das integrações externas.
+
+## Validação da instalação — v1.0.2
+
+Teste isolado com MySQL 8.4 e volumes de validação próprios. Corrigidas a migração inicial de evolution_settings e a checagem de usuários no entrypoint, que pulava os seeders.
+Confirmados: migrações e seeders concluídos; exatamente admin@admin.com; senha fornecida pelo ambiente válida; zero contatos, leads, mensagens e instâncias; login por HTTP seguido de dashboard, inbox, leads e conexões com HTTP 200. Reinicialização e recriação do container preservaram o administrador e o banco.
+Integrações externas (WhatsApp e e-mail) dependem de credenciais e não foram exercitadas neste teste.
