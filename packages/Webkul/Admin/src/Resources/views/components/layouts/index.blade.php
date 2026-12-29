@@ -107,7 +107,13 @@
             border-color: {{ $appearanceAccent }} !important;
         }
         .primary-button { color: #fff !important; }
-        .app-page-background { min-width: 0; }
+        .app-page-background { min-width: 0; line-height: 1.45; }
+        @media (min-width: 1024px) {
+            .app-page-background { padding-top: 20px !important; padding-right: 24px !important; padding-bottom: 32px !important; }
+            .app-page-background > * + * { margin-top: 18px; }
+            .app-page-background :where(input:not([type="checkbox"]):not([type="radio"]),select,textarea) { min-height: 40px; }
+            .app-page-background :where(button,.primary-button,.secondary-button) { min-height: 36px; }
+        }
         @media (max-width: 1023px) {
             .app-sidebar { display: block !important; left: 0; top: 60px; width: min(82vw, 290px) !important; height: calc(100dvh - 60px); padding-top: 12px; transform: translateX(-105%); box-shadow: 10px 0 30px #0002; overflow-y: auto; }
             body.mobile-nav-open .app-sidebar { transform: translateX(0); }
@@ -122,12 +128,18 @@
             .app-sidebar .sidebar-submenu-inner nav > div { padding-left: 24px; }
             #mobile-nav-backdrop { display: none; position: fixed; inset: 60px 0 0; z-index: 10000; background: #02061780; }
             body.mobile-nav-open #mobile-nav-backdrop { display: block; }
-            .app-page-background { width: 100%; padding-left: 12px !important; padding-right: 12px !important; overflow-x: clip; }
+            .app-page-background { width: 100%; padding-left: 16px !important; padding-right: 16px !important; padding-top: 16px !important; overflow-x: clip; }
             .app-page-background { padding-bottom: calc(78px + env(safe-area-inset-bottom)) !important; }
+            .app-page-background > * + * { margin-top: 14px; }
+            .app-page-background :where(input:not([type="checkbox"]):not([type="radio"]),select,textarea) { min-height: 40px; }
+            .app-page-background :where(button,.primary-button,.secondary-button) { min-height: 38px; }
             .app-topbar { gap: 8px; padding: 8px 12px; }
             .app-topbar #logo-image { height: 32px; max-width: 165px; object-fit: contain; }
         }
         @media (max-width: 767px) {
+            .app-page-background { padding-left: 14px !important; padding-right: 14px !important; }
+            .app-page-background > * + * { margin-top: 12px; }
+            .app-page-background :where(label) { line-height: 1.4; }
             .app-topbar .mobile-search-slot { display: none; }
             body.mobile-search-open .app-topbar .mobile-search-slot { display: block; position: absolute; top: 100%; left: 0; width: 100%; padding: 10px 12px; background: inherit; border-bottom: 1px solid #94a3b844; }
             body.mobile-search-open .app-topbar .mobile-search-slot > div { width: 100% !important; max-width: none !important; margin: 0 !important; }
