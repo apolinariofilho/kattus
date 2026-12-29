@@ -32,7 +32,7 @@
                 {!! view_render_event('admin.sessions.login.form_controls.before') !!}
 
                 <!-- Login Form -->
-                <x-admin::form :action="route('admin.session.store')">
+                <x-admin::form :action="secure_url(route('admin.session.store', [], false))">
                     <p class="p-4 text-xl font-bold text-gray-800 dark:text-white">
                         @lang('admin::app.users.login.title')
                     </p>
