@@ -22,7 +22,11 @@ function New-Secret([int]$Length=48) {
     [System.Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
     [Convert]::ToBase64String($bytes).TrimEnd('=').Replace('+','A').Replace('/','B')
 }
-if (-not $values['APP_KEY']) { Set-EnvValue 'APP_KEY' ('base64:' + (New-Secret 32)) }
+if (-not $values['APP_KEY']) {
+    $keyBytes = [byte[]]::new(32)
+    [System.Security.Cryptography.RandomNumberGenerator]::Fill($keyBytes)
+    Set-EnvValue 'APP_KEY' ('base64:' + [Convert]::ToBase64String($keyBytes))
+}
 if (-not $values['DB_PASSWORD']) { Set-EnvValue 'DB_PASSWORD' (New-Secret) }
 if (-not $values['DB_ROOT_PASSWORD']) { Set-EnvValue 'DB_ROOT_PASSWORD' (New-Secret) }
 if (-not $values['ADMIN_EMAIL']) { Set-EnvValue 'ADMIN_EMAIL' 'admin@admin.com' }

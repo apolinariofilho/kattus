@@ -37,3 +37,5 @@ public/storage
 *.dump
 *.bak
 *.sqlite
+
+!/package-lock.json

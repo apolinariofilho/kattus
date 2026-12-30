@@ -1,3 +1,5 @@
+Consulte [COOLIFY.md](COOLIFY.md) para o procedimento automatizado atual e [DISTRIBUTION-REVIEW.md](DISTRIBUTION-REVIEW.md) para a comparação com a instalação local. No Compose, não é necessário acessar o instalador nem executar seeders manualmente.
+
 # Kattus CRM — deploy e recuperação
 
 ## Segredos e dados
@@ -56,3 +58,11 @@ Integrações externas (WhatsApp e e-mail) dependem de credenciais e não foram 
 - Corrigida a pasta de views do módulo Core, ausente no Git por estar vazia; a ausência interrompia php artisan view:cache.
 - Build completo da imagem kattus-crm:1.0.3 concluído; cache Blade repetido dentro da imagem final.
 Essas verificações complementam o teste de instalação, login e persistência da v1.0.2. Não cobrem interação visual no navegador nem envio/recebimento por serviços externos.
+
+## Instalação manual (sem Docker)
+
+Use PHP 8.2 com bcmath, calendar, exif, gd, intl, pdo_mysql e zip; Composer 2, Node 20 e MySQL 8.4. Instale numa pasta nova, copie .env.example para .env e configure o banco vazio, URL, APP_KEY e ADMIN_PASSWORD. Ajuste DB_HOST para seu servidor MySQL. Nunca use credenciais de exemplo em produção.
+
+Execute composer install --no-dev --prefer-dist --optimize-autoloader, npm ci e npm run build. Na primeira instalação gere APP_KEY com php artisan key:generate (somente se ainda vazia); execute php artisan migrate --force, php artisan db:seed --force e php infra/sync-admin.php. Crie storage/installed, execute php artisan storage:link e php artisan optimize. Configure Apache com rewrite, DocumentRoot apontando para public e permissão de escrita apenas em storage e bootstrap/cache. Não execute db:seed em atualizações. Preserve APP_KEY, banco e storage.
+
+Os assets administrativos compilados acompanham o repositório. O npm run build da raiz recompila apenas os assets da raiz; mudanças nos fontes do pacote Admin exigem executar também o build desse pacote.

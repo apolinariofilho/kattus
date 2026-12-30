@@ -10,3 +10,10 @@ public/storage
 *.sqlite
 .local
 tests
+
+bootstrap/cache/*.php
+*.sql
+*.dump
+*.bak
+*.pem
+*.key

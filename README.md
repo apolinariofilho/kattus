@@ -32,3 +32,7 @@ Consulte [DEPLOY.md](DEPLOY.md) para instalação limpa, atualização, backup, 
 ## Dados
 
 Uma instalação nova não contém leads, contatos, conversas ou mensagens fictícias. Os seeders criam somente dados básicos do CRM (perfis, campos e funil) e o usuário `admin@admin.com`. Defina `ADMIN_PASSWORD` no deploy. A imagem e este repositório não armazenam credenciais, banco nem mídia de usuário.
+
+## Opções de instalação
+
+A instalação normal por Docker continua disponível em compose.yaml e install.ps1. Para instalação manual PHP/Apache/MySQL, consulte DEPLOY.md. Para Coolify com aplicação e banco no mesmo recurso, use [COOLIFY.md](COOLIFY.md) e compose.coolify.yaml a partir da fonte Git deste repositório.
