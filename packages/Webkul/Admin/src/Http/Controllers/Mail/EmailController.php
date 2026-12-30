@@ -112,9 +112,19 @@ class EmailController extends Controller
                 $profile = $evolution->participantProfiles($last->instance_name, [['id' => $last->remote_jid, 'phoneNumber' => $last->remote_jid]], [$last->remote_jid => $last->contact_name])[0] ?? [];
                 $individualProfiles[$last->instance_name.'|'.$last->remote_jid] = $profile['picture_url'] ?? null;
             }
-            $waItems = $individualGroups->map(function ($rows, $key) use ($individualProfiles) {
+            $linkedPeople = DB::table('evolution_contact_links as link')
+                ->join('persons as person', 'person.id', '=', 'link.person_id')
+                ->whereIn('link.instance_name', $instances)
+                ->select('link.instance_name', 'link.remote_jid', 'person.name')
+                ->get()
+                ->keyBy(fn ($person) => $person->instance_name.'|'.$person->remote_jid);
+            $waItems = $individualGroups->map(function ($rows, $key) use ($individualProfiles, $linkedPeople) {
                 $last = $rows->first();
-                return (object) ['key' => 'whatsapp|'.$key, 'type' => 'whatsapp', 'is_group' => false, 'instance_name' => $last->instance_name, 'remote_jid' => $last->remote_jid, 'name' => $last->contact_name ?: $last->remote_jid, 'picture_url' => $individualProfiles[$key] ?? null, 'subject' => $last->instance_name, 'preview' => $last->body ?: 'Mensagem sem texto', 'sent_at' => $last->sent_at, 'is_read' => true];
+                $stableName = $linkedPeople->get($key)?->name
+                    ?: $rows->first(fn ($message) => ! $message->from_me && filled($message->contact_name))?->contact_name
+                    ?: $rows->first(fn ($message) => filled($message->contact_name))?->contact_name
+                    ?: $last->remote_jid;
+                return (object) ['key' => 'whatsapp|'.$key, 'type' => 'whatsapp', 'is_group' => false, 'instance_name' => $last->instance_name, 'remote_jid' => $last->remote_jid, 'name' => $stableName, 'picture_url' => $individualProfiles[$key] ?? null, 'subject' => $last->instance_name, 'preview' => $last->body ?: 'Mensagem sem texto', 'sent_at' => $last->sent_at, 'is_read' => true];
             })->values();
             $waGroups = $groups->filter(fn ($rows) => str_ends_with((string) $rows->first()->remote_jid, '@g.us'))->map(function ($rows, $key) use ($groupNames) {
                 $last = $rows->first();
