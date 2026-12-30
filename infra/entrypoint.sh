@@ -27,6 +27,8 @@ if ! php -r 'require "vendor/autoload.php"; $app = require "bootstrap/app.php"; 
     php artisan db:seed --force --no-interaction
 fi
 
+php infra/sync-admin.php
+
 touch storage/installed
 php artisan storage:link --force
 php artisan optimize

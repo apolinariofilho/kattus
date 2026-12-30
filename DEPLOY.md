@@ -4,6 +4,7 @@
 
 - Nunca versionar `.env`, senhas, chaves Evolution, banco, `storage/`, mídia ou backups.
 - `ADMIN_EMAIL` é `admin@admin.com` por padrão. Defina `ADMIN_PASSWORD` como segredo obrigatório do ambiente de deploy; não use valor de exemplo.
+- No Docker, `ADMIN_PASSWORD` é a senha efetiva do administrador: o início do contêiner sincroniza o hash no banco sem registrar nem exibir o segredo. Se a senha for alterada pela interface, atualize também o segredo do deploy antes do próximo reinício.
 - Cada instalação começa com banco novo. Rode as migrations e os seeders oficiais: eles criam as tabelas, papéis, funil inicial e somente o administrador, sem contatos, leads ou mensagens de exemplo.
 - Persistir `storage/` e o volume MySQL fora da imagem. Atualizar a imagem nunca deve apagar esses volumes.
 
@@ -19,6 +20,7 @@
 
 - Faça backup do banco e de `storage/` antes de atualizar.
 - Construa imagem pelo commit, implante e rode `php artisan migrate --force`, depois `php artisan optimize:clear` e `php artisan optimize`.
+- Fora do Docker Compose, execute `php infra/sync-admin.php` após as migrações para aplicar a senha definida no ambiente sem apagar os demais dados.
 - Não recrie nem zere volumes persistentes em atualização. A rotina de instalação nova é separada da rotina de deploy.
 
 ## Limites e desempenho incluídos
