@@ -1,6 +1,6 @@
 @php
-    $audioAvatar = $selected->picture_url ?? null;
-    $audioName = $selected->name ?: 'Contato';
+    $audioAvatar = $entry->from_me ? ($selected->channel_picture_url ?? null) : ($selected->picture_url ?? null);
+    $audioName = $entry->from_me ? $selected->instance_name : ($selected->name ?: 'Contato');
 @endphp
 <div class="ki-audio-player" data-voice-player>
     <audio hidden preload="metadata" src="{{ route('admin.mail.whatsapp.media', $entry->id) }}"></audio>

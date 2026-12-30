@@ -390,15 +390,34 @@ class EvolutionSettingsController extends Controller
         $result = [];
         foreach (array_slice($participants, 0, 40) as $participant) {
             $jid = $participant['id'] ?? null;
-            $number = $participant['phoneNumber'] ?? $jid;
+            $rawNumber = (string) ($participant['phoneNumber'] ?? $jid);
+            $number = str_ends_with($rawNumber, '@lid') ? $rawNumber : preg_replace('/[^0-9]/', '', explode('@', $rawNumber)[0]);
             if (!$number) continue;
-            $cacheKey = 'evolution.profile-picture.'.sha1($instanceName.'|'.$number);
-            $picture = \Illuminate\Support\Facades\Cache::remember($cacheKey, now()->addHours(12), function () use ($url, $key, $instanceName, $number) {
-                try {
-                    $response = \Illuminate\Support\Facades\Http::timeout(8)->withHeaders(['apikey' => $key])->acceptJson()->post($url.'/chat/fetchProfilePictureUrl/'.rawurlencode($instanceName), ['number' => $number]);
-                    return $response->successful() ? ($response->json('profilePictureUrl') ?? '') : '';
-                } catch (\Throwable $e) { return ''; }
-            });
+            $cacheKey = 'evolution.profile-picture.v2.'.sha1($instanceName.'|'.$number);
+            $picture = \Illuminate\Support\Facades\Cache::get($cacheKey);
+            if ($picture === null) {
+                $picture = '';
+                // Older Brazilian WhatsApp JIDs can omit the ninth mobile digit.
+                $numbers = [$number];
+                if (strlen($number) === 12 && str_starts_with($number, '55') && in_array($number[4], ['6', '7', '8', '9'], true)) $numbers[] = substr($number, 0, 4).'9'.substr($number, 4);
+                foreach ($numbers as $candidate) {
+                    try {
+                        $response = \Illuminate\Support\Facades\Http::timeout(8)->withHeaders(['apikey' => $key])->acceptJson()->post($url.'/chat/fetchProfilePictureUrl/'.rawurlencode($instanceName), ['number' => $candidate]);
+                        $value = $response->successful() ? $response->json('profilePictureUrl') : null;
+                        if ($this->validPictureUrl($value)) { $picture = $value; break; }
+                    } catch (\Throwable $e) { /* Retry after the short negative cache. */ }
+                }
+                if (!$picture && $jid) {
+                    try {
+                        $response = \Illuminate\Support\Facades\Http::timeout(8)->withHeaders(['apikey' => $key])->acceptJson()->post($url.'/chat/findContacts/'.rawurlencode($instanceName), ['where' => ['id' => $jid]]);
+                        $records = $response->successful() ? $response->json() : [];
+                        foreach (is_array($records) ? $records : [] as $record) {
+                            if (is_array($record) && ($record['id'] ?? null) === $jid && $this->validPictureUrl($record['profilePicUrl'] ?? null)) { $picture = $record['profilePicUrl']; break; }
+                        }
+                    } catch (\Throwable $e) { /* The contact can legitimately have no public photo. */ }
+                }
+                \Illuminate\Support\Facades\Cache::put($cacheKey, $picture, $picture ? now()->addHours(2) : now()->addMinutes(2));
+            }
             $result[] = [
                 'name' => $knownNames[$jid] ?? $knownNames[$number] ?? $participant['phoneNumber'] ?? preg_replace('/@.*/', '', (string) $jid),
                 'jid' => $jid,
@@ -407,6 +426,21 @@ class EvolutionSettingsController extends Controller
             ];
         }
         return $result;
+    }
+
+    private function validPictureUrl($value): bool
+    {
+        return is_string($value) && filter_var($value, FILTER_VALIDATE_URL) && in_array(parse_url($value, PHP_URL_SCHEME), ['http', 'https'], true);
+    }
+
+    public function channelPicture(string $instanceName): ?string
+    {
+        // The same display metadata used by Connections; never return API tokens.
+        try {
+            $profiles = \Illuminate\Support\Facades\Cache::remember('evolution.channel-pictures.v1', now()->addMinutes(5), fn () => $this->fetchInstances());
+            $value = collect($profiles)->firstWhere('name', $instanceName)['profile_picture_url'] ?? null;
+            return $this->validPictureUrl($value) ? $value : null;
+        } catch (\Throwable $e) { return null; }
     }
 
     private function syncMessagesFromEvolution(string $instanceName): bool
@@ -614,17 +648,17 @@ class EvolutionSettingsController extends Controller
         abort_unless($entry, 404);
         $instance = DB::table('evolution_instances')->where('instance_name', $entry->instance_name)->first();
         abort_unless($instance && DB::table('evolution_instance_users')->where('instance_id', $instance->id)->where('user_id', auth()->id())->exists(), 403);
-        $payload = json_decode($entry->payload ?: '{}', true);
-        $message = $payload['message'] ?? [];
+        $payload = json_decode($entry->payload ?: '{}', true) ?: [];
+        $message = \Webkul\Admin\Support\WhatsappMessage::content($payload);
         if (! isset($message['audioMessage']) && (str_starts_with((string) $entry->body, 'Áudio:') || $entry->body === 'audioMessage')) {
             [$url, $key] = $this->evolutionRequest();
             $found = \Illuminate\Support\Facades\Http::timeout(20)->withHeaders(['apikey' => $key])->acceptJson()
                 ->post($url.'/chat/findMessages/'.rawurlencode($entry->instance_name), ['where' => ['key' => ['id' => $entry->message_id]]]);
             abort_unless($found->successful(), 502);
             foreach ((array) $found->json('messages.records', []) as $record) {
-                if (($record['key']['id'] ?? null) === $entry->message_id && isset($record['message']['audioMessage'])) {
+                if (($record['key']['id'] ?? null) === $entry->message_id && isset(\Webkul\Admin\Support\WhatsappMessage::content($record)['audioMessage'])) {
                     $payload = $record;
-                    $message = $record['message'];
+                    $message = \Webkul\Admin\Support\WhatsappMessage::content($record);
                     DB::table('evolution_messages')->where('id', $entry->id)->update(['payload' => json_encode($record, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]);
                     break;
                 }

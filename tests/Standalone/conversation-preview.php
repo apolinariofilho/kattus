@@ -36,8 +36,16 @@ foreach (['2026-12-30 10:15:00'=>'10:15','2026-12-29 23:59:00'=>'Ontem','2026-12
 }
 Carbon\Carbon::setTestNow();
 check(Preview::make('protocolMessage',false)['text']==='Mensagem','technical protocol label hidden');
-$selected=(object)['picture_url'=>'https://example.com/avatar.png','name'=>'Contato de teste'];
-$entry=(object)['id'=>123];
+$selected=(object)['picture_url'=>'https://example.com/avatar.png','name'=>'Contato de teste','channel_picture_url'=>'https://example.com/channel.png','instance_name'=>'Test channel'];
+$entry=(object)['id'=>123,'from_me'=>false];
 ob_start(); eval('?>'.$compiler->compileString(file_get_contents($root.'voice-player.blade.php'))); $html=ob_get_clean();
 check(str_contains($html,'data-voice-play') && str_contains($html,'data-voice-seek') && str_contains($html,'data-voice-speed'),'custom player controls rendered');
 check(str_contains($html,'avatar.png') && !str_contains($html,'audio controls'),'avatar and hidden native audio');
+$entry->from_me=true;
+ob_start(); eval('?>'.$compiler->compileString(file_get_contents($root.'voice-player.blade.php'))); $html=ob_get_clean();
+check(str_contains($html,'channel.png') && !str_contains($html,'avatar.png'),'outgoing audio uses channel avatar');
+require '/review/packages/Webkul/Admin/src/Support/WhatsappMessage.php';
+$audio=['audioMessage'=>['seconds'=>10,'mimetype'=>'audio/ogg']];
+foreach ([$audio,['ephemeralMessage'=>['message'=>$audio]],['viewOnceMessageV2'=>['message'=>['ephemeralMessage'=>['message'=>$audio]]]]] as $content) {
+    check(Webkul\Admin\Support\WhatsappMessage::content(['message'=>$content])===$audio,'wrapped audio content');
+}

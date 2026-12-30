@@ -195,6 +195,7 @@ class EmailController extends Controller
             }
             $assigneeUsers = DB::table('users')->join('evolution_instance_users', 'users.id', '=', 'evolution_instance_users.user_id')->join('evolution_instances', 'evolution_instances.id', '=', 'evolution_instance_users.instance_id')->where('evolution_instances.instance_name', $selected->instance_name)->select('users.id', 'users.name')->orderBy('users.name')->get();
             $selected->connection_status = DB::table('evolution_instances')->where('instance_name', $selected->instance_name)->value('connection_status') ?: 'disconnected';
+            $selected->channel_picture_url = app(\Webkul\Admin\Http\Controllers\Settings\EvolutionSettingsController::class)->channelPicture($selected->instance_name);
             $thread = DB::table('evolution_messages')->where('instance_name', $selected->instance_name)->where('remote_jid', $selected->remote_jid)->orderBy('sent_at')->limit(500)->get();
             if ($selected->is_group ?? false) {
                 $knownNames = [];

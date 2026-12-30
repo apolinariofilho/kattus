@@ -3,7 +3,10 @@
         const seconds = Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0;
         return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
     };
-    document.querySelectorAll('[data-voice-player]').forEach(player => {
+    const initialized = new WeakSet();
+    const initialize = () => document.querySelectorAll('[data-voice-player]').forEach(player => {
+        if (initialized.has(player)) return;
+        initialized.add(player);
         const audio = player.querySelector('audio');
         const play = player.querySelector('[data-voice-play]');
         const symbol = player.querySelector('[data-voice-symbol]');
@@ -47,4 +50,12 @@
         audio.addEventListener('error', showError);
         update();
     });
+    // Vue mounts the server-rendered inbox on window.load, replacing its nodes.
+    // Bind the final nodes and any later inbox updates, without duplicate listeners.
+    const start = () => {
+        initialize();
+        new MutationObserver(initialize).observe(document.body, { childList: true, subtree: true });
+    };
+    if (document.readyState === 'complete') start();
+    else window.addEventListener('load', start, { once: true });
 })();

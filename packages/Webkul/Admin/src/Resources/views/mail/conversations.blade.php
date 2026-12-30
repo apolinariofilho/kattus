@@ -169,6 +169,14 @@
         .ki-voice-play:focus-visible, [data-voice-speed]:focus-visible { outline:2px solid var(--ki-accent); outline-offset:2px; }
         .ki-voice-track { flex:1; min-width:0; }
         .ki-voice-track input[type=range] { display:block; width:100%; height:18px; min-height:18px !important; padding:0; margin:0; border:0; background:transparent; accent-color:var(--ki-accent); cursor:pointer; }
+        .ki-voice-track input[type=range] { appearance:none; -webkit-appearance:none; }
+        .ki-voice-track input[type=range]::-webkit-slider-runnable-track { height:4px; border-radius:8px; background:linear-gradient(to right,currentColor var(--voice-progress,0%),#94a3b84d var(--voice-progress,0%)); }
+        .ki-voice-track input[type=range]::-webkit-slider-thumb { appearance:none; -webkit-appearance:none; width:10px; height:10px; margin-top:-3px; border:0; border-radius:50%; background:currentColor; }
+        .ki-voice-track input[type=range]::-moz-range-track { height:4px; border-radius:8px; background:#94a3b84d; }
+        .ki-voice-track input[type=range]::-moz-range-progress { height:4px; border-radius:8px; background:currentColor; }
+        .ki-voice-track input[type=range]::-moz-range-thumb { width:10px; height:10px; border:0; border-radius:50%; background:currentColor; }
+        .ki-voice-track input[type=range] { color:inherit; }
+        .ki-voice-play { background:#94a3b822; }
         .ki-voice-meta { display:flex; align-items:center; justify-content:space-between; gap:5px; font-size:10px; opacity:.85; font-variant-numeric:tabular-nums; }
         .ki-voice-meta button { padding:1px 4px; min-height:20px !important; background:transparent; color:inherit; border:0; border-radius:5px; font-size:10px; cursor:pointer; }
         [data-voice-error] { font-size:9px; }
@@ -262,7 +270,7 @@
                     <div class="ki-wa-body" data-wa-inbox data-latest-id="{{ $latestMessageId }}" data-sync-url="{{ route('admin.mail.whatsapp.sync') }}">
                         @forelse($thread as $entry)
                             <article class="ki-wa-bubble {{ $entry->from_me ? 'mine' : '' }}">@if($selected->is_group)<strong class="mb-1 block text-xs opacity-80">{{ $entry->contact_name ?: 'Participante' }}</strong>@endif
-                            <?php $mediaPayload = json_decode($entry->payload ?: '{}', true); ?>
+                            <?php $mediaPayload = ['message' => \Webkul\Admin\Support\WhatsappMessage::content(json_decode($entry->payload ?: '{}', true) ?: [])]; ?>
                             @if(isset($mediaPayload['message']['imageMessage']))<a href="{{ route('admin.mail.whatsapp.media', $entry->id) }}" target="_blank"><img class="max-h-80 max-w-full rounded-lg object-contain" loading="lazy" src="{{ route('admin.mail.whatsapp.media', $entry->id) }}" alt="Imagem recebida"></a>
                             @elseif(isset($mediaPayload['message']['videoMessage']))<video class="max-h-80 max-w-full rounded-lg" controls preload="metadata" src="{{ route('admin.mail.whatsapp.media', $entry->id) }}"></video>
                             @elseif(isset($mediaPayload['message']['audioMessage']) || str_starts_with((string) $entry->body, 'Áudio:') || $entry->body === 'audioMessage')@include('admin::mail.partials.voice-player')
@@ -468,5 +476,5 @@
         });
     })();
     </script>
-<script src="{{ url('assets/kattus-voice-player.js') }}" defer></script>
+<script src="{{ url('assets/kattus-voice-player.js') }}?v={{ filemtime(public_path('assets/kattus-voice-player.js')) }}" defer></script>
 </x-admin::layouts>
