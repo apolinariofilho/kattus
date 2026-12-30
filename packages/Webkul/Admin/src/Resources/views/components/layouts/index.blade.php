@@ -243,11 +243,28 @@
     </script>
     <script>
         (function () {
-            const topbar = document.querySelector('.app-topbar');
-            if (! topbar) return;
-            const syncTopbarHeight = () => document.documentElement.style.setProperty('--app-topbar-height', `${topbar.getBoundingClientRect().height}px`);
-            syncTopbarHeight();
-            new ResizeObserver(syncTopbarHeight).observe(topbar);
+            let observedTopbar;
+            const syncTopbarHeight = () => {
+                const topbar = document.querySelector('.app-topbar');
+                const height = topbar?.getBoundingClientRect().height;
+                if (height > 0) {
+                    document.documentElement.style.setProperty('--app-topbar-height', `${height}px`);
+                }
+            };
+            const observer = new ResizeObserver(syncTopbarHeight);
+            const observeTopbar = () => {
+                const topbar = document.querySelector('.app-topbar');
+                if (! topbar || ! topbar.isConnected) return;
+                if (observedTopbar !== topbar) {
+                    observer.disconnect();
+                    observedTopbar = topbar;
+                    observer.observe(topbar);
+                }
+                syncTopbarHeight();
+            };
+            observeTopbar();
+            window.addEventListener('load', () => requestAnimationFrame(observeTopbar));
+            window.addEventListener('resize', observeTopbar);
         })();
         document.addEventListener('click', function (event) {
             const navToggle = event.target.closest('#mobile-services-toggle');
