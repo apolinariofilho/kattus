@@ -31,6 +31,6 @@ final class ConversationPreview
             'ERROR', 'FAILED', '0' => 'failed',
             default => null,
         };
-        return ['kind' => $kind ?? null, 'text' => $label ?? ($body ?: 'Mensagem'), 'duration' => $duration, 'status' => $fromMe ? $state : null, 'from_me' => $fromMe];
+        return ['kind' => $kind ?? null, 'text' => $label ?? (preg_match('/^[a-zA-Z]+Message$/', $body) ? 'Mensagem' : ($body ?: 'Mensagem')), 'duration' => $duration, 'status' => $fromMe ? $state : null, 'from_me' => $fromMe];
     }
 }

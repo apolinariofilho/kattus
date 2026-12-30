@@ -35,3 +35,4 @@ foreach (['2026-12-30 10:15:00'=>'10:15','2026-12-29 23:59:00'=>'Ontem','2026-12
     check(str_contains($html,'>'.$label.'</time>'),'time '.$label);
 }
 Carbon\Carbon::setTestNow();
+check(Preview::make('protocolMessage',false)['text']==='Mensagem','technical protocol label hidden');
