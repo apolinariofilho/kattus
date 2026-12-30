@@ -58,7 +58,10 @@ check($profiles[0]['picture_url']==='https://example.test/contact.jpg','normaliz
 check($controller->channelPicture('Fixture')==='https://example.test/channel.jpg','channel avatar from Connections metadata');
 Http::swap(new Illuminate\Http\Client\Factory());
 Http::preventStrayRequests();
-Http::fake(['*'=>Http::response([['id'=>'123@s.whatsapp.net','profilePicUrl'=>'https://example.test/stored-contact.jpg']])]);
+Http::fake(function ($request) {
+    if (str_contains($request->url(),'findContacts') && ($request['where']['remoteJid'] ?? null)==='123@s.whatsapp.net') return Http::response([['id'=>'contact-uuid','remoteJid'=>'123@s.whatsapp.net','profilePicUrl'=>'https://example.test/stored-contact.jpg']]);
+    return Http::response([]);
+});
 $profiles=$controller->participantProfiles('Fixture',[['id'=>'123@s.whatsapp.net']]);
 check($profiles[0]['picture_url']==='https://example.test/stored-contact.jpg','stored contact photo fallback matches exact JID');
 foreach ([1,2] as $id) Storage::disk('local')->delete('evolution-media/'.$id.'.audio-wav');

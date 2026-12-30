@@ -393,7 +393,7 @@ class EvolutionSettingsController extends Controller
             $rawNumber = (string) ($participant['phoneNumber'] ?? $jid);
             $number = str_ends_with($rawNumber, '@lid') ? $rawNumber : preg_replace('/[^0-9]/', '', explode('@', $rawNumber)[0]);
             if (!$number) continue;
-            $cacheKey = 'evolution.profile-picture.v2.'.sha1($instanceName.'|'.$number);
+            $cacheKey = 'evolution.profile-picture.v3.'.sha1($instanceName.'|'.$number);
             $picture = \Illuminate\Support\Facades\Cache::get($cacheKey);
             if ($picture === null) {
                 $picture = '';
@@ -409,10 +409,10 @@ class EvolutionSettingsController extends Controller
                 }
                 if (!$picture && $jid) {
                     try {
-                        $response = \Illuminate\Support\Facades\Http::timeout(8)->withHeaders(['apikey' => $key])->acceptJson()->post($url.'/chat/findContacts/'.rawurlencode($instanceName), ['where' => ['id' => $jid]]);
+                        $response = \Illuminate\Support\Facades\Http::timeout(8)->withHeaders(['apikey' => $key])->acceptJson()->post($url.'/chat/findContacts/'.rawurlencode($instanceName), ['where' => ['remoteJid' => $jid]]);
                         $records = $response->successful() ? $response->json() : [];
                         foreach (is_array($records) ? $records : [] as $record) {
-                            if (is_array($record) && ($record['id'] ?? null) === $jid && $this->validPictureUrl($record['profilePicUrl'] ?? null)) { $picture = $record['profilePicUrl']; break; }
+                            if (is_array($record) && ($record['remoteJid'] ?? $record['id'] ?? null) === $jid && $this->validPictureUrl($record['profilePicUrl'] ?? null)) { $picture = $record['profilePicUrl']; break; }
                         }
                     } catch (\Throwable $e) { /* The contact can legitimately have no public photo. */ }
                 }
