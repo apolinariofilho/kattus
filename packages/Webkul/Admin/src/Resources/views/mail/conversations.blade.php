@@ -152,6 +152,27 @@
         .ki-audio-player audio { height:42px; color-scheme:light; }
         .dark .ki-audio-player audio { color-scheme:dark; }
         .ki-wa-bubble time { margin-top:5px; opacity:.75; font-size:10px; }
+        .ki-wa-bubble { padding:8px 11px; margin-bottom:9px; max-width:min(76%,520px); border-radius:16px 16px 16px 5px; box-shadow:0 1px 2px #0000000a; }
+        .ki-wa-bubble.mine { border-radius:16px 16px 5px 16px; }
+        .ki-wa-bubble p { font-size:13px; line-height:1.45; }
+        .ki-wa-bubble:has(audio) { padding:9px 10px 6px; max-width:min(90%,330px); }
+        .ki-wa-bubble:has(img):not(:has(audio)), .ki-wa-bubble:has(video) { padding:5px; border-radius:16px; }
+        .ki-wa-bubble img, .ki-wa-bubble video { border-radius:12px; }
+        .ki-audio-player { display:flex; align-items:center; gap:9px; width:min(290px,65vw); max-width:100%; background:none; padding:0; box-shadow:none; }
+        .ki-audio-player audio[hidden] { display:none !important; }
+        .ki-voice-avatar { position:relative; flex:none; display:grid; place-items:center; width:34px; height:34px; border-radius:50%; background:var(--ki-active); color:var(--ki-accent); font-size:13px; font-weight:600; }
+        .ki-voice-avatar img { width:34px; height:34px; border-radius:50%; object-fit:cover; }
+        .ki-voice-avatar > svg { position:absolute; right:-3px; bottom:-2px; width:13px; height:13px; border-radius:6px; background:var(--ki-panel); }
+        .ki-voice-play { display:grid; place-items:center; width:30px; height:30px; min-height:30px !important; flex:none; border:0; border-radius:50%; background:transparent; color:inherit; cursor:pointer; }
+        .ki-voice-play svg { width:22px; height:22px; }
+        .ki-voice-play:hover { background:#7dd3fc26; }
+        .ki-voice-play:focus-visible, [data-voice-speed]:focus-visible { outline:2px solid var(--ki-accent); outline-offset:2px; }
+        .ki-voice-track { flex:1; min-width:0; }
+        .ki-voice-track input[type=range] { display:block; width:100%; height:18px; min-height:18px !important; padding:0; margin:0; border:0; background:transparent; accent-color:var(--ki-accent); cursor:pointer; }
+        .ki-voice-meta { display:flex; align-items:center; justify-content:space-between; gap:5px; font-size:10px; opacity:.85; font-variant-numeric:tabular-nums; }
+        .ki-voice-meta button { padding:1px 4px; min-height:20px !important; background:transparent; color:inherit; border:0; border-radius:5px; font-size:10px; cursor:pointer; }
+        [data-voice-error] { font-size:9px; }
+        .ki-wa-bubble time { margin-top:3px; font-size:9px; }
 </style>
 @endpush
 <x-admin::layouts>
@@ -244,7 +265,7 @@
                             <?php $mediaPayload = json_decode($entry->payload ?: '{}', true); ?>
                             @if(isset($mediaPayload['message']['imageMessage']))<a href="{{ route('admin.mail.whatsapp.media', $entry->id) }}" target="_blank"><img class="max-h-80 max-w-full rounded-lg object-contain" loading="lazy" src="{{ route('admin.mail.whatsapp.media', $entry->id) }}" alt="Imagem recebida"></a>
                             @elseif(isset($mediaPayload['message']['videoMessage']))<video class="max-h-80 max-w-full rounded-lg" controls preload="metadata" src="{{ route('admin.mail.whatsapp.media', $entry->id) }}"></video>
-                            @elseif(isset($mediaPayload['message']['audioMessage']) || str_starts_with((string) $entry->body, 'Áudio:') || $entry->body === 'audioMessage')<div class="ki-audio-player"><audio controls preload="metadata" aria-label="Mensagem de áudio" src="{{ route('admin.mail.whatsapp.media', $entry->id) }}"></audio></div>
+                            @elseif(isset($mediaPayload['message']['audioMessage']) || str_starts_with((string) $entry->body, 'Áudio:') || $entry->body === 'audioMessage')@include('admin::mail.partials.voice-player')
                             @endif
                             @if($entry->body && !in_array($entry->body, ['imageMessage', 'videoMessage', 'audioMessage']) && !str_starts_with((string) $entry->body, 'Áudio:'))<p>{{ $entry->body }}</p>
                             @endif
@@ -447,4 +468,5 @@
         });
     })();
     </script>
+<script src="{{ url('assets/kattus-voice-player.js') }}" defer></script>
 </x-admin::layouts>
