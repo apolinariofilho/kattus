@@ -136,7 +136,23 @@
         .ki-channel-link:hover { background:var(--ki-active); }
         .ki-mobile-back { display:none; }
         @media(max-width:760px) { .kr-inbox { margin:0; border-radius:10px; } .ki-grid { height:calc(100dvh - 92px); min-height:0; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); } .kr-inbox.has-selection .ki-side,.kr-inbox:not(.has-selection) .ki-main { display:none; } .ki-side { border-right:0; } .ki-mobile-back { display:flex; align-items:center; gap:8px; min-height:42px; padding:0 12px; border-bottom:1px solid var(--ki-line); color:var(--ki-accent); font-size:13px; font-weight:600; } .ki-mobile-back svg { width:18px; height:18px; } .ki-detail-head { padding:9px 12px; } .ki-body,.ki-wa-body { padding:12px; } .ki-wa-bubble { max-width:88%; } .ki-composer { gap:3px; padding:7px 6px; } .ki-compose-round,.ki-compose-send { width:36px; height:36px; } .ki-head { padding:12px; } .ki-search { padding:9px 12px; } .ki-item { padding:12px; } .ki-crm-actions { width:auto; margin-left:auto; } }
-    </style>
+            .ki-item { position:relative; }
+        .ki-item strong { padding-inline-end:70px; }
+        .ki-conversation-time { position:absolute; inset-inline-end:16px; top:14px; font-size:10px; color:var(--ki-muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
+        .ki-item .ki-conversation-preview { display:flex; align-items:center; gap:5px; color:var(--ki-muted); min-width:0; line-height:1.6; }
+        .ki-conversation-preview > span:last-of-type { overflow:hidden; text-overflow:ellipsis; }
+        .ki-preview-icon { width:15px; height:15px; flex:none; }
+        .ki-delivery { flex:none; font-size:13px; letter-spacing:-3px; padding-inline-end:3px; }
+        .ki-delivery.is-read { color:var(--ki-accent); }
+        .ki-sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+        .ki-wa-bubble { width:fit-content; border-radius:18px 18px 18px 6px; padding:10px 13px; border-color:transparent; box-shadow:0 1px 2px #0000000d; }
+        .ki-wa-bubble.mine { border-radius:18px 18px 6px 18px; border-color:transparent; }
+        .ki-wa-bubble:has(audio) { padding:8px 10px; max-width:min(85%,340px); }
+        .ki-audio-player { width:min(300px,62vw); padding:0; border-radius:22px; background:transparent; box-shadow:none; }
+        .ki-audio-player audio { height:42px; color-scheme:light; }
+        .dark .ki-audio-player audio { color-scheme:dark; }
+        .ki-wa-bubble time { margin-top:5px; opacity:.75; font-size:10px; }
+</style>
 @endpush
 <x-admin::layouts>
     <x-slot:title>Correio</x-slot>
@@ -171,7 +187,8 @@
                 <div class="ki-section-label">Conversas individuais e e-mails</div>
                 @forelse ($individualItems as $message)
                     <a class="ki-item {{ $selected?->key === $message->key ? 'selected' : '' }}" href="{{ route('admin.mail.index', ['route'=>'inbox','selected'=>$message->key,'filter'=>$filter,'scope'=>$scope,'q'=>$search]) }}">
-                        @if($message->type === 'whatsapp')<div class="ki-wa-row">@if($message->picture_url)<img class="ki-wa-avatar" src="{{ $message->picture_url }}" alt="Foto de {{ $message->name }}">@else<span class="ki-wa-avatar">{{ mb_substr($message->name ?: 'W',0,1) }}</span>@endif<div class="min-w-0"><strong>{{ $message->name ?: 'Contato' }}</strong><p><svg class="ki-wa-logo" viewBox="0 0 24 24" aria-label="WhatsApp" role="img"><circle cx="12" cy="12" r="11" fill="#25D366"/><path d="M6.5 18l1-3A7 7 0 1 1 10 18l-3.5 0Z" fill="none" stroke="white" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 8.5c.3 2.5 2 4.3 4.6 5.3l1.2-1.2 1.4.8c-.3 1.4-1.5 2.1-2.5 1.9-3.4-.8-5.4-3-6-5.7-.2-1 .4-2 1.7-2.2l.9 1.5L9 8.5Z" fill="white"/></svg>{{ $message->instance_name }}</p><p>{{ \Illuminate\Support\Str::limit($message->preview ?? '', 85) }}</p></div>@if($message->unread_count > 0)<span class="ki-unread-badge" aria-label="{{ $message->unread_count }} mensagem(ns) não visualizada(s)">{{ $message->unread_count > 99 ? '99+' : $message->unread_count }}</span>@endif</div>@else
+                        @include('admin::mail.partials.conversation-time', ['message' => $message])
+                        @if($message->type === 'whatsapp')<div class="ki-wa-row">@if($message->picture_url)<img class="ki-wa-avatar" src="{{ $message->picture_url }}" alt="Foto de {{ $message->name }}">@else<span class="ki-wa-avatar">{{ mb_substr($message->name ?: 'W',0,1) }}</span>@endif<div class="min-w-0"><strong>{{ $message->name ?: 'Contato' }}</strong><p><svg class="ki-wa-logo" viewBox="0 0 24 24" aria-label="WhatsApp" role="img"><circle cx="12" cy="12" r="11" fill="#25D366"/><path d="M6.5 18l1-3A7 7 0 1 1 10 18l-3.5 0Z" fill="none" stroke="white" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 8.5c.3 2.5 2 4.3 4.6 5.3l1.2-1.2 1.4.8c-.3 1.4-1.5 2.1-2.5 1.9-3.4-.8-5.4-3-6-5.7-.2-1 .4-2 1.7-2.2l.9 1.5L9 8.5Z" fill="white"/></svg>{{ $message->instance_name }}</p>@include('admin::mail.partials.conversation-preview', ['message' => $message])</div>@if($message->unread_count > 0)<span class="ki-unread-badge" aria-label="{{ $message->unread_count }} mensagem(ns) não visualizada(s)">{{ $message->unread_count > 99 ? '99+' : $message->unread_count }}</span>@endif</div>@else
                             <strong>{{ $message->name ?: 'Contato' }} <span class="ki-count">E-mail</span>@if(!$message->is_read)<span style="color:var(--ki-accent)"> ●</span>@endif</strong>
                             <p>{{ $message->subject ?: '(Sem assunto)' }}</p>
                             <p>{{ \Illuminate\Support\Str::limit($message->preview ?? '', 85) }}</p>
@@ -183,7 +200,7 @@
                 @if($groupItems->isNotEmpty())<div class="ki-section-label">Grupos WhatsApp · {{ $groupTotal }}</div>@endif
                 @foreach($groupItems as $message)
                     <a class="ki-item {{ $selected?->key === $message->key ? 'selected' : '' }}" href="{{ route('admin.mail.index', ['route'=>'inbox','selected'=>$message->key,'filter'=>$filter,'scope'=>$scope,'q'=>$search]) }}">
-                        <div class="ki-wa-row">@if($message->picture_url)<img class="ki-wa-avatar" src="{{ $message->picture_url }}" alt="">@else<span class="ki-wa-avatar">{{ mb_substr($message->name ?: 'G',0,1) }}</span>@endif<div class="min-w-0"><strong>{{ $message->name ?: 'Grupo WhatsApp' }} <span class="ki-count">Grupo</span></strong><p>{{ count($message->participants ?? []) }} participantes · {{ $message->instance_name }}</p><p>{{ \Illuminate\Support\Str::limit($message->preview ?: 'Mensagem sem texto', 85) }}</p></div>@if($message->unread_count > 0)<span class="ki-unread-badge" aria-label="{{ $message->unread_count }} mensagem(ns) não visualizada(s)">{{ $message->unread_count > 99 ? '99+' : $message->unread_count }}</span>@endif</div>
+                        @include('admin::mail.partials.conversation-time', ['message' => $message])<div class="ki-wa-row">@if($message->picture_url)<img class="ki-wa-avatar" src="{{ $message->picture_url }}" alt="">@else<span class="ki-wa-avatar">{{ mb_substr($message->name ?: 'G',0,1) }}</span>@endif<div class="min-w-0"><strong>{{ $message->name ?: 'Grupo WhatsApp' }} <span class="ki-count">Grupo</span></strong><p>{{ count($message->participants ?? []) }} participantes · {{ $message->instance_name }}</p>@include('admin::mail.partials.conversation-preview', ['message' => $message])</div>@if($message->unread_count > 0)<span class="ki-unread-badge" aria-label="{{ $message->unread_count }} mensagem(ns) não visualizada(s)">{{ $message->unread_count > 99 ? '99+' : $message->unread_count }}</span>@endif</div>
                     </a>
                 @endforeach
                 </div>

@@ -339,7 +339,8 @@ class EvolutionSettingsController extends Controller
             $contactName = DB::table('evolution_messages')->where('instance_name', $instance->instance_name)->where('remote_jid', $data['remote_jid'])->orderByDesc('sent_at')->value('contact_name');
             $this->storeEvolutionMessage($instance->instance_name, [
                 'key' => ['id' => $messageId, 'remoteJid' => data_get($result, 'key.remoteJid', $data['remote_jid']), 'fromMe' => true],
-                'message' => ['conversation' => $bodyText],
+                'message' => $result['message'] ?? ['conversation' => $bodyText],
+                'status' => $result['status'] ?? 'PENDING',
                 'messageTimestamp' => time(),
                 'pushName' => $contactName ?: $instance->instance_name,
             ]);

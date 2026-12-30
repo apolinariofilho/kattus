@@ -102,6 +102,25 @@ class EmailController extends Controller
             $latestIncomingId = (int) ($waRows->where('from_me', false)->max('id') ?? 0);
             $groups = $waRows->groupBy(fn ($row) => $row->instance_name.'|'.$row->remote_jid);
             if ($search !== '') $groups = $groups->filter(function ($rows) use ($search) { $last = $rows->first(); return str_contains(mb_strtolower(($last->contact_name ?? '').' '.$last->instance_name.' '.$last->remote_jid.' '.$last->body), mb_strtolower($search)); });
+            // Project small metadata only; keep media/base64 out of the list.
+            $previewMeta = DB::table('evolution_messages')
+                ->whereIn('id', $groups->map(fn ($rows) => $rows->first()->id)->values())
+                ->select('id')
+                ->selectRaw("JSON_UNQUOTE(JSON_EXTRACT(payload, '$.messageType')) as media_type")
+                ->selectRaw("JSON_UNQUOTE(JSON_EXTRACT(payload, '$.status')) as delivery_status")
+                ->selectRaw("COALESCE(JSON_EXTRACT(payload, '$.message.audioMessage.seconds'), JSON_EXTRACT(payload, '$.message.ephemeralMessage.message.audioMessage.seconds')) as audio_seconds")
+                ->selectRaw("JSON_KEYS(JSON_EXTRACT(payload, '$.message')) as message_keys")
+                ->get()->keyBy('id');
+            $groups->each(function ($rows) use ($previewMeta) {
+                $last = $rows->first();
+                $meta = $previewMeta->get($last->id);
+                $keys = json_decode($meta->message_keys ?? '[]', true) ?: [];
+                $last->list_preview = \Webkul\Admin\Support\ConversationPreview::make((string) $last->body, (bool) $last->from_me, [
+                    'type' => $meta->media_type ?? (collect($keys)->first(fn ($key) => in_array($key, ['audioMessage', 'imageMessage', 'videoMessage', 'documentMessage', 'stickerMessage', 'contactMessage', 'contactsArrayMessage', 'locationMessage'])) ?? ''),
+                    'seconds' => $meta->audio_seconds ?? null,
+                    'status' => $meta->delivery_status ?? null,
+                ]);
+            });
             $waTotal = $groups->count();
             $groupNames = app(\Webkul\Admin\Http\Controllers\Settings\EvolutionSettingsController::class)->groupMetadata($groupEnabledInstances->keys()->all());
             $individualGroups = $groups->filter(fn ($rows) => !str_ends_with((string) $rows->first()->remote_jid, '@g.us'));
@@ -124,12 +143,12 @@ class EmailController extends Controller
                     ?: $rows->first(fn ($message) => ! $message->from_me && filled($message->contact_name))?->contact_name
                     ?: $rows->first(fn ($message) => filled($message->contact_name))?->contact_name
                     ?: $last->remote_jid;
-                return (object) ['key' => 'whatsapp|'.$key, 'type' => 'whatsapp', 'is_group' => false, 'instance_name' => $last->instance_name, 'remote_jid' => $last->remote_jid, 'name' => $stableName, 'picture_url' => $individualProfiles[$key] ?? null, 'subject' => $last->instance_name, 'preview' => $last->body ?: 'Mensagem sem texto', 'sent_at' => $last->sent_at, 'is_read' => true];
+                return (object) ['key' => 'whatsapp|'.$key, 'type' => 'whatsapp', 'is_group' => false, 'instance_name' => $last->instance_name, 'remote_jid' => $last->remote_jid, 'name' => $stableName, 'picture_url' => $individualProfiles[$key] ?? null, 'subject' => $last->instance_name, 'preview' => $last->body ?: 'Mensagem sem texto', 'sent_at' => $last->sent_at, 'list_preview' => $last->list_preview, 'is_read' => true];
             })->values();
             $waGroups = $groups->filter(fn ($rows) => str_ends_with((string) $rows->first()->remote_jid, '@g.us'))->map(function ($rows, $key) use ($groupNames) {
                 $last = $rows->first();
                 $metadata = $groupNames[$last->remote_jid] ?? [];
-                return (object) ['key' => 'whatsapp|'.$key, 'type' => 'whatsapp', 'is_group' => true, 'instance_name' => $last->instance_name, 'remote_jid' => $last->remote_jid, 'name' => $metadata['subject'] ?? 'Grupo WhatsApp', 'picture_url' => $metadata['picture_url'] ?? null, 'participants' => $metadata['participants'] ?? [], 'subject' => $last->instance_name, 'preview' => ($last->contact_name ? $last->contact_name.': ' : '').($last->body ?: 'Mensagem sem texto'), 'sent_at' => $last->sent_at, 'is_read' => true];
+                return (object) ['key' => 'whatsapp|'.$key, 'type' => 'whatsapp', 'is_group' => true, 'instance_name' => $last->instance_name, 'remote_jid' => $last->remote_jid, 'name' => $metadata['subject'] ?? 'Grupo WhatsApp', 'picture_url' => $metadata['picture_url'] ?? null, 'participants' => $metadata['participants'] ?? [], 'subject' => $last->instance_name, 'preview' => ($last->contact_name ? $last->contact_name.': ' : '').($last->body ?: 'Mensagem sem texto'), 'sent_at' => $last->sent_at, 'list_preview' => $last->list_preview, 'is_read' => true];
             })->values();
             $groupTotal = $waGroups->count();
             $individualTotal = $waItems->count();
